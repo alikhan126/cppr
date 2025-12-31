@@ -1,0 +1,38 @@
+# MLflow Configuration for CPPR Thesis Experiment Tracking
+# =========================================================
+#
+# This configuration controls MLflow tracking server settings
+# and experiment organization for the CPPR thesis.
+#
+# Usage:
+#   The configuration is automatically loaded by the ExperimentTracker
+#   when initializing experiments.
+#
+# Reference:
+#   https://mlflow.org/docs/latest/tracking.html
+
+# Tracking URI - where experiments are stored
+# Options:
+#   - ./mlruns (local directory, default)
+#   - sqlite:///mlruns.db (local SQLite database)
+#   - http://localhost:5000 (remote tracking server)
+tracking_uri: ./mlruns
+
+# Default artifact storage location
+artifact_location: ./mlruns
+
+# Default experiment name for runs without explicit experiment
+default_experiment: cppr-thesis
+
+# Model registry URI (null for local file-based registry)
+registry_uri: null
+
+# Autologging configuration
+# These settings control automatic logging of metrics/artifacts
+autolog:
+  # Enable PyTorch autologging for training metrics
+  pytorch: true
+  # Automatically log model checkpoints
+  log_models: true
+  # Frequency of epoch-level logging
+  log_every_n_epoch: 1

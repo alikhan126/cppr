@@ -1,0 +1,32 @@
+# Kubernetes-specific experiment configuration
+# Overrides base.yaml settings for Kubernetes repository experiments
+
+# Data settings
+data:
+  repositories:
+    - kubernetes/kubernetes
+  label_prefix: "sig/"
+
+# Preprocessing optimized for Kubernetes
+preprocessing:
+  min_label_count: 100          # Higher threshold due to large dataset
+  label_prefix: "sig/"
+
+# Training settings
+training:
+  epochs: 15
+  batch_size: 32
+  learning_rate: 2.0e-5
+
+# CPPR settings tuned for Kubernetes
+replay:
+  buffer_size: 15000            # Larger buffer for 32K+ issues
+  beta: 0.6                     # Higher weight on code signals (Kubernetes has good coverage)
+  sample_size: 256
+
+# Evaluation
+evaluation:
+  drift_window: "6M"            # 6-month drift detection windows
+
+experiment:
+  name: kubernetes_cppr
