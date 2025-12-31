@@ -164,9 +164,11 @@ def main() -> None:
     if args.text_column not in df.columns:
         if "title" in df.columns and "body" in df.columns:
             df["text"] = df.apply(
-                lambda row: f"{row['title']}\n\n{row['body']}"
-                if pd.notna(row["body"]) and row["body"]
-                else row["title"],
+                lambda row: (
+                    f"{row['title']}\n\n{row['body']}"
+                    if pd.notna(row["body"]) and row["body"]
+                    else row["title"]
+                ),
                 axis=1,
             )
         else:

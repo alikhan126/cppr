@@ -2,7 +2,13 @@
 
 **Project:** CPPR - Code-change Priority Prediction & Routing
 **Date:** December 31, 2025
-**Status:** 🟡 In Progress
+**Status:** 🔴 Deprecated - Moving to SEOSS 33 Dataset
+
+> **Decision:** After evaluating the limitations of scraping Kubernetes issues (see below),
+> we decided to use the **SEOSS 33 Dataset** instead. This dataset provides pre-built
+> trace links between issues, commits, and code - exactly what we need for CPPR.
+>
+> See: [SEOSS 33 on Harvard Dataverse](https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/PDDZ4Q)
 
 ---
 
