@@ -57,7 +57,7 @@ class ScraperConfig:
 
     # Validation
     min_word_count: int = 10
-    require_sig_label: bool = True
+    require_sig_label: bool = False  # Set False to collect ALL issues
 
     # Filtering
     exclude_bots: bool = True
