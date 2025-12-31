@@ -527,6 +527,14 @@ class GitHubIssuesScraper:
         # Create output directory
         self.output_path.parent.mkdir(parents=True, exist_ok=True)
 
+        # TODO(productionize): Switch to Parquet format for better compression
+        # and query performance. JSON is used during development for easier
+        # debugging and human-readability. Change would require:
+        # 1. df = pd.DataFrame(self.issues_collected)
+        # 2. df.to_parquet(self.output_path, index=False)
+        # 3. Update checkpoint system for streaming Parquet writes
+        # 4. Update dvc.yaml output paths to .parquet
+
         # Save final JSON
         with open(self.output_path, "w") as f:
             json.dump(self.issues_collected, f, indent=2)
