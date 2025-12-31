@@ -77,9 +77,16 @@ scrape-dry-run:
 	uv run python -m cppr.data.scraper --repo kubernetes/kubernetes --output data/test/kubernetes_sample.json --dry-run
 
 # Scrape multiple Kubernetes ecosystem repos (for 100K+ dataset)
+# Includes kubernetes/kubernetes - use scrape-other-repos if you already have k/k
 scrape-ecosystem:
 	@echo "Scraping Kubernetes ecosystem repos..."
 	uv run python -m cppr.data.scraper --repo kubernetes/kubernetes --output data/raw/kubernetes_kubernetes.json --no-sig-filter
+	$(MAKE) scrape-other-repos
+	@echo "✅ All repos scraped! Merge with: make merge-issues"
+
+# Scrape other repos (excludes kubernetes/kubernetes - run this if k/k is already scraped)
+scrape-other-repos:
+	@echo "Scraping additional repos (excluding k/k)..."
 	uv run python -m cppr.data.scraper --repo kubernetes/website --output data/raw/kubernetes_website.json --no-sig-filter
 	uv run python -m cppr.data.scraper --repo kubernetes/minikube --output data/raw/kubernetes_minikube.json --no-sig-filter
 	uv run python -m cppr.data.scraper --repo kubernetes/test-infra --output data/raw/kubernetes_test-infra.json --no-sig-filter
@@ -91,7 +98,7 @@ scrape-ecosystem:
 	uv run python -m cppr.data.scraper --repo helm/helm --output data/raw/helm_helm.json --no-sig-filter
 	uv run python -m cppr.data.scraper --repo istio/istio --output data/raw/istio_istio.json --no-sig-filter
 	uv run python -m cppr.data.scraper --repo prometheus/prometheus --output data/raw/prometheus_prometheus.json --no-sig-filter
-	@echo "✅ All repos scraped! Merge with: make merge-issues"
+	@echo "✅ Additional repos scraped!"
 
 # Merge all scraped issues into one dataset
 merge-issues:
