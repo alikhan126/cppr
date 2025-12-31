@@ -1,0 +1,95 @@
+# DVC Pipeline Configuration for CPPR
+# Run pipeline: uv run dvc repro
+# Visualize DAG: uv run dvc dag
+#
+# This pipeline defines the data processing stages for the CPPR project.
+# Each stage specifies its command, dependencies, and outputs.
+# DVC automatically tracks changes and re-runs only what's necessary.
+
+stages:
+  # Stage 1: Download raw issue data from GitHub
+  # Scrapes all issues from kubernetes/kubernetes with checkpointing
+  # This stage may take 2-3 days due to rate limits (~100K issues)
+  download_kubernetes_issues:
+    cmd: >-
+      uv run python -m cppr.data.scraper
+      --repo kubernetes/kubernetes
+      --output data/raw/kubernetes_issues.json
+      --state all
+      --checkpoint-every 1000
+    deps:
+      - src/cppr/data/scraper.py
+    outs:
+      - data/raw/kubernetes_issues.json:
+          persist: true  # Keep output even if stage fails
+
+  # Stage 2: Preprocess raw data into train/test splits
+  # This stage filters, cleans, and splits the data
+  preprocess:
+    cmd: >-
+      uv run python -m cppr.data.preprocessing
+      --input data/raw/kubernetes_issues.json
+      --output-dir data/processed
+      --test-size 0.2
+      --seed 42
+    deps:
+      - src/cppr/data/preprocessing.py
+      - data/raw/kubernetes_issues.json
+    params:
+      - configs/base.yaml:
+          - preprocessing
+    outs:
+      - data/processed/train.parquet
+      - data/processed/test.parquet
+      - data/processed/label_encoder.json
+
+  # Stage 3: Generate text embeddings using sentence-transformers
+  # Creates SBERT embeddings for issue text
+  generate_embeddings:
+    cmd: >-
+      uv run python -m cppr.features.embeddings
+      --input data/processed/train.parquet
+      --output data/processed/embeddings.npz
+      --model all-MiniLM-L6-v2
+    deps:
+      - src/cppr/features/embeddings.py
+      - data/processed/train.parquet
+    params:
+      - configs/base.yaml:
+          - embeddings
+    outs:
+      - data/processed/embeddings.npz
+
+  # Stage 4: Extract code signals from linked PRs
+  # Connects issues to code changes for CPPR algorithm
+  extract_code_signals:
+    cmd: >-
+      uv run python -m cppr.features.code_signals
+      --issues data/processed/train.parquet
+      --output data/features/code_signals.npz
+    deps:
+      - src/cppr/features/code_signals.py
+      - data/processed/train.parquet
+    outs:
+      - data/features/code_signals.npz
+
+  # Stage 5: Create temporal repository snapshots
+  # Captures label distribution evolution over time
+  create_snapshots:
+    cmd: >-
+      uv run python -m cppr.data.snapshots
+      --input data/processed/train.parquet
+      --output-dir data/snapshots
+      --frequency monthly
+    deps:
+      - src/cppr/data/snapshots.py
+      - data/processed/train.parquet
+    outs:
+      - data/snapshots/
+
+# Plots configuration for DVC Studio and reports
+plots:
+  - data/processed/label_distribution.csv:
+      x: label
+      y: count
+      template: bar

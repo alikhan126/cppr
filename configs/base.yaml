@@ -30,6 +30,13 @@ features:
     - text_mentions             # Tier 2: File paths mentioned in issue text
     - label_centroid            # Tier 3: Centroid of label's historical files
 
+# Embeddings settings (for DVC pipeline)
+embeddings:
+  model_name: all-MiniLM-L6-v2
+  batch_size: 64
+  normalize: true
+  device: auto                  # auto, cpu, or cuda
+
 # Training settings
 training:
   model_name: microsoft/codebert-base

@@ -54,6 +54,9 @@ make test         # Run tests
 make test-cov     # Run tests with coverage report
 make notebook     # Start Jupyter Lab
 make download-data # Download training data
+make dvc-pull     # Pull data from DVC remote
+make dvc-push     # Push data to DVC remote
+make pipeline     # Run DVC data pipeline
 make help         # Show all available commands
 ```
 
@@ -81,10 +84,13 @@ cppr-msds-capstone-project/
 │   ├── base.yaml                  # Default configuration
 │   └── experiments/
 │       └── kubernetes.yaml        # Kubernetes experiment config
+├── .dvc/                          # DVC configuration
+├── dvc.yaml                       # DVC pipeline definition
 ├── data/
-│   ├── raw/                       # Downloaded issue data
-│   ├── processed/                 # Preprocessed data
-│   ├── features/                  # Extracted features
+│   ├── raw/                       # Downloaded issue data (DVC tracked)
+│   ├── processed/                 # Preprocessed data (DVC tracked)
+│   ├── features/                  # Extracted features (DVC tracked)
+│   ├── snapshots/                 # Temporal snapshots (DVC tracked)
 │   ├── feasibility/               # Feasibility study data
 │   └── validation/                # Cross-repo validation data
 ├── docs/
@@ -93,8 +99,6 @@ cppr-msds-capstone-project/
 │   ├── 00_data_feasibility.ipynb
 │   ├── 01_cross_repo_validation.ipynb
 │   └── 02_data_preparation.ipynb
-├── scripts/
-│   └── download_data.py           # Data download script
 ├── src/cppr/
 │   ├── __init__.py
 │   ├── cli.py                     # CLI entry point
@@ -103,7 +107,14 @@ cppr-msds-capstone-project/
 │   │   └── settings.py            # Pydantic settings
 │   ├── data/
 │   │   ├── __init__.py
-│   │   └── schemas.py             # Data models
+│   │   ├── schemas.py             # Data models
+│   │   ├── scraper.py             # GitHub issues scraper
+│   │   ├── preprocessing.py       # Data preprocessing
+│   │   └── snapshots.py           # Temporal snapshots
+│   ├── features/
+│   │   ├── __init__.py
+│   │   ├── embeddings.py          # Text embeddings (SBERT)
+│   │   └── code_signals.py        # Code proximity signals
 │   ├── experiment/
 │   │   ├── __init__.py
 │   │   ├── config.py              # MLflow configuration
@@ -126,6 +137,15 @@ cppr-msds-capstone-project/
 ├── pyproject.toml
 └── README.md
 ```
+
+## Documentation
+
+| Guide | Description |
+|-------|-------------|
+| 📊 [Data Validation Report](docs/DATA_VALIDATION_REPORT.md) | Feasibility analysis for Kubernetes, TensorFlow, VSCode |
+| 📥 [Data Scraping Guide](docs/DATA_SCRAPING_GUIDE.md) | How to scrape GitHub issues with rate limiting |
+| 📦 [DVC Guide](docs/DVC_GUIDE.md) | Data versioning and pipeline management |
+| 🧪 [Experiment Tracking](docs/EXPERIMENT_TRACKING.md) | MLflow setup and usage |
 
 ## Data Validation Status
 
@@ -196,6 +216,60 @@ make test-cov
 make test-file FILE=tests/unit/test_data_schemas.py
 ```
 
+## Data Version Control (DVC)
+
+CPPR uses [DVC](https://dvc.org) to version large datasets, model checkpoints, and experiment artifacts.
+
+### DVC Pipeline
+
+```bash
+# View the data pipeline DAG
+make dvc-dag
+
+# Run the full data pipeline
+make pipeline
+
+# Check pipeline status
+make dvc-status
+```
+
+**Pipeline Stages:**
+1. `download_kubernetes_issues` - Fetch issues from GitHub
+2. `preprocess` - Clean, filter, and split data
+3. `generate_embeddings` - Create SBERT text embeddings
+4. `extract_code_signals` - Extract code proximity signals
+5. `create_snapshots` - Create temporal repository snapshots
+
+### Reproducibility
+
+```bash
+# Clone repo and get data
+git clone https://github.com/your-org/cppr-msds-capstone-project.git
+cd cppr-msds-capstone-project
+
+# Install dependencies
+make dev
+
+# Pull data from remote storage
+make dvc-pull
+
+# Reproduce any experiment by checking out its commit
+git checkout <experiment-commit>
+dvc checkout  # Data syncs automatically to match code version
+```
+
+### Configure DVC Remote
+
+By default, DVC uses a local temporary directory. For persistent storage:
+
+```bash
+# Use external drive (recommended for thesis work)
+uv run dvc remote modify local url /Volumes/External/cppr-dvc-storage
+
+# Or configure after cloning
+uv run dvc remote add -d local /path/to/your/storage
+```
+
 ## Experiment Tracking
 
 CPPR uses MLflow for experiment tracking. All experiments are logged locally to the `mlruns/` directory.
@@ -263,6 +337,7 @@ df = compare_runs(["run1_id", "run2_id", "run3_id"])
 - [x] Data feasibility validation
 - [x] Project structure and tooling
 - [x] Experiment tracking infrastructure (MLflow)
+- [x] Data Version Control (DVC) pipeline
 - [ ] Full Kubernetes data download (32K issues)
 - [ ] Feature extraction pipeline
 - [ ] CPPR algorithm implementation

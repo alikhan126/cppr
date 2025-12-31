@@ -1,11 +1,12 @@
 """Utility functions for experiment analysis and comparison.
 
 Provides helper functions for comparing MLflow runs, exporting data,
-and finding best performing models.
+finding best performing models, and DVC integration.
 """
 
 from __future__ import annotations
 
+import subprocess
 from typing import TYPE_CHECKING
 
 import mlflow
@@ -13,6 +14,93 @@ from loguru import logger
 
 if TYPE_CHECKING:
     import pandas as pd
+
+
+def get_dvc_info() -> dict[str, str]:
+    """Get DVC version and data commit info for reproducibility logging.
+
+    Returns:
+        Dictionary with DVC-related information:
+        - dvc_version: Installed DVC version
+        - data_hash: Current data version hash (if available)
+        - dvc_remote: Configured default remote
+
+    Example:
+        >>> info = get_dvc_info()
+        >>> tracker.log_params(info)
+    """
+    info: dict[str, str] = {}
+
+    # Get DVC version
+    try:
+        result = subprocess.run(
+            ["dvc", "version", "--short"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        if result.returncode == 0:
+            info["dvc_version"] = result.stdout.strip()
+    except (subprocess.TimeoutExpired, FileNotFoundError):
+        info["dvc_version"] = "not_installed"
+
+    # Get default remote
+    try:
+        result = subprocess.run(
+            ["dvc", "remote", "default"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        if result.returncode == 0:
+            info["dvc_remote"] = result.stdout.strip()
+    except (subprocess.TimeoutExpired, FileNotFoundError):
+        pass
+
+    # Get data status (simplified hash)
+    try:
+        result = subprocess.run(
+            ["dvc", "status", "--json"],
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        if result.returncode == 0:
+            import json
+
+            status = json.loads(result.stdout)
+            info["dvc_status"] = "clean" if not status else "modified"
+    except (subprocess.TimeoutExpired, FileNotFoundError, json.JSONDecodeError):
+        pass
+
+    return info
+
+
+def get_git_data_hash(data_path: str = "data/") -> str | None:
+    """Get Git hash for data directory to track data version.
+
+    Args:
+        data_path: Path to data directory.
+
+    Returns:
+        Git tree hash for the data directory, or None if unavailable.
+
+    Example:
+        >>> hash = get_git_data_hash()
+        >>> tracker.log_param("data_version", hash)
+    """
+    try:
+        result = subprocess.run(
+            ["git", "rev-parse", f"HEAD:{data_path}"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        if result.returncode == 0:
+            return result.stdout.strip()[:12]  # Short hash
+    except (subprocess.TimeoutExpired, FileNotFoundError):
+        pass
+    return None
 
 
 def compare_runs(
@@ -176,12 +264,12 @@ def get_best_run(
         max_results=1,
     )
 
-    if runs.empty:  # type: ignore[union-attr]
+    if runs.empty:
         logger.warning(f"No runs found in experiment: {experiment_name}")
         return None
 
-    best_run_id: str = runs.iloc[0]["run_id"]  # type: ignore[union-attr]
-    best_metric: float = runs.iloc[0][f"metrics.{metric}"]  # type: ignore[union-attr]
+    best_run_id: str = runs.iloc[0]["run_id"]
+    best_metric: float = runs.iloc[0][f"metrics.{metric}"]
     logger.info(f"Best run: {best_run_id} ({metric}={best_metric})")
 
     return best_run_id
@@ -215,7 +303,7 @@ def get_runs_by_tag(
         filter_string=f"tags.`{tag_key}` = '{tag_value}'",
     )
 
-    run_ids: list[str] = runs["run_id"].tolist()  # type: ignore[call-overload]
+    run_ids: list[str] = runs["run_id"].tolist()
     logger.info(f"Found {len(run_ids)} runs with {tag_key}={tag_value}")
     return run_ids
 

@@ -155,8 +155,9 @@ logs/
 !data/feasibility/*.parquet
 !data/validation/*.parquet
 
-# DVC
-/dvc.lock
+# DVC - Lock file is committed to Git for reproducibility
+# Note: .dvc pointer files should be committed, actual data files are ignored
+# DVC tracked data directories are auto-added to .gitignore by DVC
 
 # Weights & Biases
 wandb/
@@ -183,3 +184,4 @@ checkpoints/
 *.pt
 *.pth
 *.ckpt
+data/test/

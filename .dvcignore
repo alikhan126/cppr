@@ -1,0 +1,62 @@
+# Add patterns of files DVC should ignore, which could improve
+# the performance. Learn more at
+# https://dvc.org/doc/user-guide/dvcignore
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+
+# Jupyter notebooks checkpoints
+.ipynb_checkpoints/
+
+# MLflow experiment tracking (handled separately)
+mlruns/
+
+# Weights & Biases
+wandb/
+
+# TensorBoard
+runs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE and editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# Coverage and test artifacts
+.coverage
+.pytest_cache/
+htmlcov/
+.hypothesis/
+
+# Type checking
+.mypy_cache/
+
+# Logs (unless specifically tracked)
+*.log
+
+# Git directory
+.git/

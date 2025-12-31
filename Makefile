@@ -1,4 +1,4 @@
-.PHONY: install dev lint format test test-cov clean docs docs-serve lock add add-dev run download-data pipeline notebook
+.PHONY: install dev lint format test test-cov clean docs docs-serve lock add add-dev run scrape scrape-dry-run pipeline notebook dvc-status dvc-pull dvc-push dvc-dag
 
 # Default Python version
 PYTHON_VERSION ?= 3.11
@@ -16,14 +16,14 @@ dev:
 
 # Lint and format check
 lint:
-	uv run ruff check src/ tests/ scripts/
-	uv run ruff format --check src/ tests/ scripts/
+	uv run ruff check src/ tests/
+	uv run ruff format --check src/ tests/
 	uv run mypy src/
 
 # Auto-format code
 format:
-	uv run ruff check --fix src/ tests/ scripts/
-	uv run ruff format src/ tests/ scripts/
+	uv run ruff check --fix src/ tests/
+	uv run ruff format src/ tests/
 
 # Run tests
 test:
@@ -68,13 +68,30 @@ add-dev:
 run:
 	uv run cppr $(ARGS)
 
-# Download data
-download-data:
-	uv run python scripts/download_data.py
+# Scrape GitHub issues (full dataset - takes 2-3 days)
+scrape:
+	uv run python -m cppr.data.scraper --repo kubernetes/kubernetes --output data/raw/kubernetes_issues.json
+
+# Scrape dry run (first 100 issues for testing)
+scrape-dry-run:
+	uv run python -m cppr.data.scraper --repo kubernetes/kubernetes --output data/test/kubernetes_sample.json --dry-run
 
 # Run DVC pipeline
 pipeline:
 	uv run dvc repro
+
+# DVC Commands
+dvc-status:
+	uv run dvc status
+
+dvc-pull:
+	uv run dvc pull
+
+dvc-push:
+	uv run dvc push
+
+dvc-dag:
+	uv run dvc dag
 
 # Start Jupyter notebook
 notebook:
@@ -99,5 +116,10 @@ help:
 	@echo "make test-cov     - Run tests with coverage report"
 	@echo "make clean        - Clean build artifacts"
 	@echo "make notebook     - Start Jupyter Lab"
-	@echo "make download-data - Download training data"
+	@echo "make scrape       - Scrape full Kubernetes dataset"
+	@echo "make scrape-dry-run - Test scraper with 100 issues"
+	@echo "make dvc-status   - Show DVC pipeline status"
+	@echo "make dvc-pull     - Pull data from DVC remote"
+	@echo "make dvc-push     - Push data to DVC remote"
+	@echo "make dvc-dag      - Show DVC pipeline DAG"
 	@echo "make help         - Show this help message"

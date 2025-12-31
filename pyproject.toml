@@ -45,6 +45,7 @@ dependencies = [
     "scipy>=1.11",
     "python-dotenv>=1.0",
     "matplotlib>=3.8.0",
+    "dvc>=3.0.0",
 ]
 
 [project.optional-dependencies]

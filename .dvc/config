@@ -1,0 +1,8 @@
+[core]
+    remote = local
+    autostage = true
+['remote "local"']
+    url = /tmp/cppr-dvc-storage
+# To use a permanent storage location, update the URL:
+# For external drive: url = /Volumes/External/cppr-dvc-storage
+# For NAS: url = /mnt/nas/research/cppr

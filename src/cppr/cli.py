@@ -12,7 +12,7 @@ app = typer.Typer(
 )
 
 
-@app.command()
+@app.command()  # type: ignore[misc]
 def version() -> None:
     """Display the current version."""
     from cppr import __version__
@@ -20,18 +20,50 @@ def version() -> None:
     typer.echo(f"CPPR version {__version__}")
 
 
-@app.command()
+@app.command()  # type: ignore[misc]
 def download(
-    repo: str = typer.Argument(..., help="Repository to download (e.g., kubernetes/kubernetes)"),
-    output_dir: str = typer.Option("data/raw", help="Output directory for downloaded data"),
+    repo: str = typer.Argument(
+        "kubernetes/kubernetes", help="Repository to download (e.g., kubernetes/kubernetes)"
+    ),
+    output: str = typer.Option(
+        "data/raw/kubernetes_issues.json", "--output", "-o", help="Output JSON file path"
+    ),
+    state: str = typer.Option("all", help="Issue state filter: open, closed, all"),
+    limit: int | None = typer.Option(None, "--limit", "-n", help="Maximum issues to download"),
+    dry_run: bool = typer.Option(False, "--dry-run", help="Test mode: download first 100 only"),
+    checkpoint_every: int = typer.Option(1000, help="Save checkpoint every N issues"),
 ) -> None:
-    """Download issue data from a GitHub repository."""
-    typer.echo(f"Downloading issues from {repo} to {output_dir}")
-    # TODO: Implement download logic
-    typer.echo("Download functionality not yet implemented")
+    """Download issue data from a GitHub repository.
+
+    Uses the GitHubIssuesScraper with automatic rate limiting,
+    checkpoint/resume capability, and data validation.
+
+    Examples:
+        cppr download kubernetes/kubernetes
+        cppr download --dry-run  # Test with 100 issues
+        cppr download -n 1000    # Download 1000 issues
+    """
+    from cppr.data.scraper import GitHubIssuesScraper, ScraperConfig
+
+    typer.echo(f"📥 Downloading issues from {repo}")
+
+    config = ScraperConfig(checkpoint_interval=checkpoint_every)
+
+    scraper = GitHubIssuesScraper(
+        repo=repo,
+        output_path=output,
+        config=config,
+        state=state,
+    )
+
+    try:
+        issues = scraper.scrape_all_issues(dry_run=dry_run, limit=limit)
+        typer.echo(f"✅ Downloaded {len(issues)} issues to {output}")
+    except KeyboardInterrupt:
+        typer.echo("\n⚠️ Download interrupted. Run again to resume from checkpoint.")
 
 
-@app.command()
+@app.command()  # type: ignore[misc]
 def train(
     config: str = typer.Option("configs/base.yaml", help="Path to configuration file"),
     experiment: str = typer.Option(None, help="Experiment config to overlay"),
@@ -44,7 +76,7 @@ def train(
     typer.echo("Training functionality not yet implemented")
 
 
-@app.command()
+@app.command()  # type: ignore[misc]
 def evaluate(
     model_path: str = typer.Argument(..., help="Path to trained model"),
     data_path: str = typer.Option("data/processed", help="Path to evaluation data"),
