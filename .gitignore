@@ -144,10 +144,18 @@ cython_debug/
 Thumbs.db
 
 # Project-specific
-data/raw/
-data/processed/
-data/features/
-data/snapshots/
+data/raw/*
+!data/raw/.gitkeep
+!data/raw/*.dvc
+data/processed/*
+!data/processed/.gitkeep
+!data/processed/*.dvc
+data/features/*
+!data/features/.gitkeep
+!data/features/*.dvc
+data/snapshots/*
+!data/snapshots/.gitkeep
+!data/snapshots/*.dvc
 models/
 outputs/
 logs/

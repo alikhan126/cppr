@@ -124,7 +124,7 @@ def extract_code_signals(
             has_link[idx] = True
 
     logger.info(f"Extracted code signals for {n_issues} issues")
-    logger.info(f"Issues with code links: {has_link.sum()} ({100*has_link.mean():.1f}%)")
+    logger.info(f"Issues with code links: {has_link.sum()} ({100 * has_link.mean():.1f}%)")
 
     return signals, has_link
 
