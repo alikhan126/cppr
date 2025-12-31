@@ -30,8 +30,12 @@ from pathlib import Path
 from typing import Any
 
 import requests
+from dotenv import load_dotenv
 from loguru import logger
 from tqdm import tqdm
+
+# Load .env file for GITHUB_TOKEN
+load_dotenv()
 
 
 @dataclass
