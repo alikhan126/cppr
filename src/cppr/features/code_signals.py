@@ -13,8 +13,10 @@ This module is invoked as part of the DVC pipeline (see dvc.yaml).
 
 import argparse
 from pathlib import Path
+from typing import Any
 
 import numpy as np
+import numpy.typing as npt
 import pandas as pd
 from loguru import logger
 
@@ -56,7 +58,7 @@ def extract_file_paths_from_text(text: str) -> list[str]:
 def encode_file_paths(
     paths: list[str],
     max_paths: int = 50,
-) -> np.ndarray:
+) -> npt.NDArray[np.floating[Any]]:
     """Encode file paths as a feature vector.
 
     This is a placeholder implementation. In a full implementation,
@@ -101,7 +103,7 @@ def encode_file_paths(
 def extract_code_signals(
     df: pd.DataFrame,
     text_column: str = "text",
-) -> tuple[np.ndarray, np.ndarray]:
+) -> tuple[npt.NDArray[np.floating[Any]], npt.NDArray[np.bool_]]:
     """Extract code signals from issue data.
 
     Args:

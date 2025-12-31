@@ -14,8 +14,10 @@ This module is invoked as part of the DVC pipeline (see dvc.yaml).
 
 import argparse
 from pathlib import Path
+from typing import Any
 
 import numpy as np
+import numpy.typing as npt
 import pandas as pd
 from loguru import logger
 from sentence_transformers import SentenceTransformer
@@ -43,7 +45,7 @@ def generate_embeddings(
     normalize: bool = True,
     device: str = "auto",
     show_progress: bool = True,
-) -> np.ndarray:
+) -> npt.NDArray[np.floating[Any]]:
     """Generate embeddings for a list of texts.
 
     Args:

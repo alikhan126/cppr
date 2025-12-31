@@ -292,7 +292,7 @@ class TestScraperConfig:
         assert config.timeout == 30
         assert config.checkpoint_interval == 1000
         assert config.min_word_count == 10
-        assert config.require_sig_label is True
+        assert config.require_sig_label is False  # Default is False to collect ALL issues
         assert config.exclude_bots is True
         assert "k8s-ci-robot" in config.bot_patterns
 
