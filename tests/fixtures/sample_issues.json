@@ -1,0 +1,46 @@
+[
+  {
+    "number": 1234,
+    "title": "API server crashes on startup with --enable-feature=x",
+    "body": "When starting the API server with flag --enable-feature=x, it crashes.\n\n```\npanic: runtime error\n```\n\nExpected: Server starts normally.\n\nEnvironment:\n- Kubernetes version: v1.28.0\n- OS: Linux 5.15.0",
+    "state": "closed",
+    "created_at": "2024-01-15T10:30:00Z",
+    "closed_at": "2024-01-20T14:45:00Z",
+    "html_url": "https://github.com/kubernetes/kubernetes/issues/1234",
+    "user": {"login": "testuser"},
+    "labels": [
+      {"name": "sig/api-machinery"},
+      {"name": "kind/bug"},
+      {"name": "priority/critical-urgent"}
+    ]
+  },
+  {
+    "number": 1235,
+    "title": "Add support for new storage driver",
+    "body": "We need to add support for the new XYZ storage driver.\n\n## Requirements\n- Support for volumes\n- Support for snapshots\n\n## Implementation\nSee design doc: https://example.com/design",
+    "state": "closed",
+    "created_at": "2024-01-16T09:00:00Z",
+    "closed_at": "2024-02-01T11:30:00Z",
+    "html_url": "https://github.com/kubernetes/kubernetes/issues/1235",
+    "user": {"login": "contributor1"},
+    "labels": [
+      {"name": "sig/storage"},
+      {"name": "kind/feature"}
+    ]
+  },
+  {
+    "number": 1236,
+    "title": "Network policy not working as expected",
+    "body": "Network policies are not being applied correctly when using Calico.\n\nSteps to reproduce:\n1. Create a NetworkPolicy\n2. Try to access blocked pod\n3. Connection succeeds (should fail)",
+    "state": "open",
+    "created_at": "2024-01-17T14:20:00Z",
+    "closed_at": null,
+    "html_url": "https://github.com/kubernetes/kubernetes/issues/1236",
+    "user": {"login": "networkadmin"},
+    "labels": [
+      {"name": "sig/network"},
+      {"name": "kind/bug"},
+      {"name": "needs-triage"}
+    ]
+  }
+]

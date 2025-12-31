@@ -1,0 +1,5 @@
+Repository,Label Type,Label Coverage,PR Coverage,Est. Issues,Status
+kubernetes/kubernetes,sig/*,77%,52%,32K,✓ Primary
+tensorflow/tensorflow,comp:*,68%,13%,"36,894",✓ Validation
+microsoft/vscode,area-*,0%,3%,"205,364",⚠ Review
+IssueReports (Zenodo),Various,~80%,Enrichable,200K+,⚠ Needs Enrichment

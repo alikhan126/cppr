@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="105.79999999999998" height="20">
+  <defs>
+    <linearGradient id="gradient-left" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#555;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#555;stop-opacity:0.9" />
+    </linearGradient>
+    <linearGradient id="gradient-right" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#007ec6;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#007ec6;stop-opacity:0.9" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Left section -->
+  <rect x="0" y="0" width="56.199999999999996" height="20" fill="url(#gradient-left)" rx="3"/>
+  
+  <!-- Right section -->
+  <rect x="56.199999999999996" y="0" width="49.599999999999994" height="20" fill="url(#gradient-right)" rx="3"/>
+  
+  <!-- Border -->
+  <rect x="0" y="0" width="105.79999999999998" height="20" fill="none" stroke="#555" stroke-width="0.5" rx="3"/>
+  
+  <!-- Label text -->
+  <text x="28.099999999999998" y="14" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">
+    version
+  </text>
+  
+  <!-- Value text -->
+  <text x="81.0" y="14" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11" fill="#fff" text-anchor="middle">
+    v1.0.0
+  </text>
+</svg>
