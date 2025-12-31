@@ -158,6 +158,7 @@ class GitHubIssuesScraper:
         # State
         self.issues_collected: list[dict[str, Any]] = []
         self.last_issue_number: int = 0
+        self.rate_limit_remaining: int = 5000 if self.token else 60
         self.stats = {
             "total_fetched": 0,
             "filtered_no_sig": 0,
@@ -180,9 +181,17 @@ class GitHubIssuesScraper:
         Returns:
             List of validated issue dictionaries.
         """
+        # Fetch current rate limit
+        self._check_rate_limit()
+
+        # Show startup info
+        token_status = "✅ Token loaded" if self.token else "❌ No token (rate limited!)"
+        rate_total = 5000 if self.token else 60
         logger.info(f"📥 Starting scrape of {self.repo}")
         logger.info(f"   Output: {self.output_path}")
         logger.info(f"   State filter: {self.state}")
+        logger.info(f"   {token_status}")
+        logger.info(f"   Rate limit: {self.rate_limit_remaining}/{rate_total} requests/hour")
 
         if dry_run:
             logger.info("🧪 DRY RUN MODE - scraping first 100 issues only")
@@ -196,7 +205,8 @@ class GitHubIssuesScraper:
 
         # Get total count for progress bar
         total_count = self._get_issue_count()
-        logger.info(f"📊 Total issues in repo: {total_count:,}")
+        logger.info(f"📊 Total issues in repo (estimate): {total_count:,}")
+        logger.info(f"📊 Target to download: {limit if limit else total_count:,}")
 
         # Calculate effective limit
         effective_limit = limit if limit else total_count
@@ -253,13 +263,24 @@ class GitHubIssuesScraper:
             # Skip to where we left off by using 'since' parameter
             logger.info(f"Resuming from issue #{self.last_issue_number}")
 
+        def get_rate_limit_str() -> str:
+            """Get current rate limit as a string."""
+            remaining = self.rate_limit_remaining
+            total = 5000 if self.token else 60
+            return f"Rate: {remaining}/{total}"
+
         with tqdm(
             total=limit,
             initial=len(self.issues_collected),
-            desc="Scraping issues",
+            desc=f"Issues [0/{limit}] {get_rate_limit_str()}",
             unit="issues",
+            bar_format="{desc} |{bar}| {n_fmt}/{total_fmt} [{elapsed}<{remaining}]",
         ) as pbar:
             while len(self.issues_collected) < limit:
+                # Update progress bar description with current stats
+                collected = len(self.issues_collected)
+                pbar.set_description(f"Issues [{collected}/{limit}] {get_rate_limit_str()}")
+
                 # Build request params
                 params: dict[str, Any] = {
                     "state": self.state,
@@ -315,6 +336,9 @@ class GitHubIssuesScraper:
                         new_issues += 1
 
                 pbar.update(new_issues)
+                # Update description after fetching to show latest rate limit
+                collected = len(self.issues_collected)
+                pbar.set_description(f"Issues [{collected}/{limit}] {get_rate_limit_str()}")
                 page += 1
 
                 # Checkpoint periodically
@@ -345,6 +369,10 @@ class GitHubIssuesScraper:
                     params=params,
                     timeout=self.config.timeout,
                 )
+
+                # Update rate limit from response headers
+                if "X-RateLimit-Remaining" in response.headers:
+                    self.rate_limit_remaining = int(response.headers["X-RateLimit-Remaining"])
 
                 if response.status_code == 200:
                     return response
@@ -388,6 +416,9 @@ class GitHubIssuesScraper:
                 data = response.json()
                 remaining = data["resources"]["core"]["remaining"]
                 reset_time = data["resources"]["core"]["reset"]
+
+                # Update stored rate limit
+                self.rate_limit_remaining = remaining
 
                 if remaining < self.config.rate_limit_buffer:
                     self._wait_for_reset(reset_time)
