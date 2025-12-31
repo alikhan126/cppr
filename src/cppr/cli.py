@@ -12,7 +12,7 @@ app = typer.Typer(
 )
 
 
-@app.command()  # type: ignore[misc]
+@app.command()
 def version() -> None:
     """Display the current version."""
     from cppr import __version__
@@ -20,7 +20,7 @@ def version() -> None:
     typer.echo(f"CPPR version {__version__}")
 
 
-@app.command()  # type: ignore[misc]
+@app.command()
 def download(
     repo: str = typer.Argument(
         "kubernetes/kubernetes", help="Repository to download (e.g., kubernetes/kubernetes)"
@@ -63,7 +63,7 @@ def download(
         typer.echo("\n⚠️ Download interrupted. Run again to resume from checkpoint.")
 
 
-@app.command()  # type: ignore[misc]
+@app.command()
 def train(
     config: str = typer.Option("configs/base.yaml", help="Path to configuration file"),
     experiment: str = typer.Option(None, help="Experiment config to overlay"),
@@ -76,7 +76,7 @@ def train(
     typer.echo("Training functionality not yet implemented")
 
 
-@app.command()  # type: ignore[misc]
+@app.command()
 def evaluate(
     model_path: str = typer.Argument(..., help="Path to trained model"),
     data_path: str = typer.Option("data/processed", help="Path to evaluation data"),

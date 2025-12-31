@@ -257,7 +257,7 @@ def get_best_run(
 
     order_by = f"metrics.`{metric}` {'ASC' if minimize else 'DESC'}"
 
-    runs = mlflow.search_runs(
+    runs: pd.DataFrame = mlflow.search_runs(
         experiment_ids=[experiment.experiment_id],
         filter_string=filter_string or "",
         order_by=[order_by],
@@ -298,7 +298,7 @@ def get_runs_by_tag(
         logger.warning(f"Experiment not found: {experiment_name}")
         return []
 
-    runs = mlflow.search_runs(
+    runs: pd.DataFrame = mlflow.search_runs(
         experiment_ids=[experiment.experiment_id],
         filter_string=f"tags.`{tag_key}` = '{tag_value}'",
     )

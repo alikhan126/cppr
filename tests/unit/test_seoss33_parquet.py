@@ -127,9 +127,9 @@ class TestParquetSchema:
         df = sample_project_df
 
         # created_at should be datetime
-        assert pd.api.types.is_datetime64_any_dtype(
-            df["created_at"]
-        ), "created_at should be datetime"
+        assert pd.api.types.is_datetime64_any_dtype(df["created_at"]), (
+            "created_at should be datetime"
+        )
 
     def test_no_null_issue_keys(self, sample_project_df: pd.DataFrame) -> None:
         """issue_key should not have null values."""
@@ -147,9 +147,9 @@ class TestCodeSignalsIntegrity:
         """commit_count should match length of commits list."""
         for _idx, row in sample_project_df.head(100).iterrows():
             signals = row["code_signals"]
-            assert signals["commit_count"] == len(
-                signals["commits"]
-            ), f"Mismatch at {row['issue_key']}"
+            assert signals["commit_count"] == len(signals["commits"]), (
+                f"Mismatch at {row['issue_key']}"
+            )
 
     def test_file_count_matches_list(self, sample_project_df: pd.DataFrame) -> None:
         """file_count should match length of files list."""

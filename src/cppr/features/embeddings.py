@@ -18,11 +18,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from loguru import logger
-
-try:
-    from sentence_transformers import SentenceTransformer
-except ImportError:
-    SentenceTransformer = None
+from sentence_transformers import SentenceTransformer
 
 
 def get_device() -> str:
