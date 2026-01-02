@@ -1,0 +1,27 @@
+{
+  "generated_at": "2026-01-01T20:05:56.091565",
+  "recommended_option": "A",
+  "options": {
+    "A": {
+      "name": "Chronological 70/15/15",
+      "train_end_year": 2015,
+      "val_end_year": 2016,
+      "train_issues": 47865,
+      "val_issues": 12721,
+      "test_issues": 7429
+    },
+    "B": {
+      "name": "Leave-Last-Year-Out",
+      "train_end_year": 2016,
+      "test_year": 2017
+    },
+    "C": {
+      "name": "Per-Project Rolling (Quarterly)"
+    }
+  },
+  "validation": {
+    "no_data_leakage": true,
+    "all_projects_in_test": false,
+    "test_coverage_pct": 50.67
+  }
+}

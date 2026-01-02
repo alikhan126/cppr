@@ -1,0 +1,153 @@
+{
+  "generated_at": "2026-01-01T20:05:38.733501",
+  "threshold_pct": 50,
+  "num_projects": 12,
+  "total_issues": 112408,
+  "median_coverage": 55.65,
+  "projects": [
+    {
+      "project": "teiid",
+      "total_issues": 4899,
+      "issues_with_code": 3041,
+      "coverage_pct": 62.1,
+      "first_issue": "2001-10-31T05:00:00+00:00",
+      "last_issue": "2017-11-16T21:46:19+00:00",
+      "span_years": 16.1,
+      "median_commits": 1,
+      "median_files": 2,
+      "churn_per_issue": 1644.1
+    },
+    {
+      "project": "infinispan",
+      "total_issues": 8422,
+      "issues_with_code": 5066,
+      "coverage_pct": 60.2,
+      "first_issue": "2009-03-03T15:56:12+00:00",
+      "last_issue": "2017-11-15T20:20:36+00:00",
+      "span_years": 8.7,
+      "median_commits": 1,
+      "median_files": 1,
+      "churn_per_issue": 451.4
+    },
+    {
+      "project": "weld",
+      "total_issues": 2518,
+      "issues_with_code": 1505,
+      "coverage_pct": 59.8,
+      "first_issue": "2008-06-02T13:25:54+00:00",
+      "last_issue": "2017-11-02T14:24:06+00:00",
+      "span_years": 9.4,
+      "median_commits": 1,
+      "median_files": 1,
+      "churn_per_issue": 445.5
+    },
+    {
+      "project": "log4j2",
+      "total_issues": 2114,
+      "issues_with_code": 1229,
+      "coverage_pct": 58.1,
+      "first_issue": "2008-04-24T16:20:20.161000+00:00",
+      "last_issue": "2017-11-11T22:08:20.290000+00:00",
+      "span_years": 9.6,
+      "median_commits": 1,
+      "median_files": 2,
+      "churn_per_issue": 467.4
+    },
+    {
+      "project": "lucene",
+      "total_issues": 17329,
+      "issues_with_code": 9736,
+      "coverage_pct": 56.2,
+      "first_issue": "2001-10-09T16:19:16+00:00",
+      "last_issue": "2017-11-17T10:26:43+00:00",
+      "span_years": 16.1,
+      "median_commits": 1,
+      "median_files": 2,
+      "churn_per_issue": 1030.5
+    },
+    {
+      "project": "hbase",
+      "total_issues": 19247,
+      "issues_with_code": 10745,
+      "coverage_pct": 55.8,
+      "first_issue": "2007-02-27T16:51:17+00:00",
+      "last_issue": "2017-11-18T01:29:39+00:00",
+      "span_years": 10.7,
+      "median_commits": 1,
+      "median_files": 1,
+      "churn_per_issue": 808.2
+    },
+    {
+      "project": "hive",
+      "total_issues": 18025,
+      "issues_with_code": 10011,
+      "coverage_pct": 55.5,
+      "first_issue": "2009-12-20T00:14:27+00:00",
+      "last_issue": "2017-11-20T08:04:24+00:00",
+      "span_years": 7.9,
+      "median_commits": 1,
+      "median_files": 1,
+      "churn_per_issue": 1516.6
+    },
+    {
+      "project": "izpack",
+      "total_issues": 1337,
+      "issues_with_code": 740,
+      "coverage_pct": 55.3,
+      "first_issue": "2009-01-09T04:32:00+00:00",
+      "last_issue": "2015-05-12T12:52:00+00:00",
+      "span_years": 6.3,
+      "median_commits": 1,
+      "median_files": 1,
+      "churn_per_issue": 515.9
+    },
+    {
+      "project": "spark",
+      "total_issues": 22205,
+      "issues_with_code": 12174,
+      "coverage_pct": 54.8,
+      "first_issue": "2010-04-03T23:04:00+00:00",
+      "last_issue": "2017-11-20T08:23:10+00:00",
+      "span_years": 7.6,
+      "median_commits": 1,
+      "median_files": 1,
+      "churn_per_issue": 159.6
+    },
+    {
+      "project": "derby",
+      "total_issues": 6969,
+      "issues_with_code": 3688,
+      "coverage_pct": 52.9,
+      "first_issue": "2007-01-03T01:31:15.603000+00:00",
+      "last_issue": "2017-11-10T05:09:37.390000+00:00",
+      "span_years": 10.9,
+      "median_commits": 1,
+      "median_files": 1,
+      "churn_per_issue": 495.6
+    },
+    {
+      "project": "jbehave",
+      "total_issues": 1243,
+      "issues_with_code": 652,
+      "coverage_pct": 52.5,
+      "first_issue": "2004-07-19T11:10:00+00:00",
+      "last_issue": "2015-05-14T00:43:00+00:00",
+      "span_years": 10.8,
+      "median_commits": 1,
+      "median_files": 1,
+      "churn_per_issue": 691.5
+    },
+    {
+      "project": "flink",
+      "total_issues": 8100,
+      "issues_with_code": 4201,
+      "coverage_pct": 51.9,
+      "first_issue": "2014-06-08T16:28:31.498000+00:00",
+      "last_issue": "2017-11-12T15:32:37.055000+00:00",
+      "span_years": 3.4,
+      "median_commits": 1,
+      "median_files": 1,
+      "churn_per_issue": 605.2
+    }
+  ]
+}

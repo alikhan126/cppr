@@ -1,0 +1,271 @@
+{
+  "generated_at": "2026-01-01T19:04:28.902744",
+  "dataset": "SEOSS33",
+  "total_events": 44,
+  "drift_events": [
+    {
+      "date": "2001-04-06",
+      "type": "project_emergence",
+      "project": "wildfly",
+      "description": "Project wildfly first appears in dataset with significant activity"
+    },
+    {
+      "date": "2001-10-09",
+      "type": "project_emergence",
+      "project": "lucene",
+      "description": "Project lucene first appears in dataset with significant activity"
+    },
+    {
+      "date": "2001-10-31",
+      "type": "project_emergence",
+      "project": "teiid",
+      "description": "Project teiid first appears in dataset with significant activity"
+    },
+    {
+      "date": "2002-02-01",
+      "type": "volume_increase",
+      "project": "all",
+      "description": "Overall issue volume increased by 133%"
+    },
+    {
+      "date": "2002-04-01",
+      "type": "volume_increase",
+      "project": "all",
+      "description": "Overall issue volume increased by 125%"
+    },
+    {
+      "date": "2002-11-20",
+      "type": "project_emergence",
+      "project": "maven",
+      "description": "Project maven first appears in dataset with significant activity"
+    },
+    {
+      "date": "2003-01-01",
+      "type": "volume_increase",
+      "project": "all",
+      "description": "Overall issue volume increased by 135%"
+    },
+    {
+      "date": "2003-11-05",
+      "type": "project_emergence",
+      "project": "hibernate",
+      "description": "Project hibernate first appears in dataset with significant activity"
+    },
+    {
+      "date": "2004-07-01",
+      "type": "volume_increase",
+      "project": "all",
+      "description": "Overall issue volume increased by 111%"
+    },
+    {
+      "date": "2004-07-19",
+      "type": "project_emergence",
+      "project": "jbehave",
+      "description": "Project jbehave first appears in dataset with significant activity"
+    },
+    {
+      "date": "2004-11-23",
+      "type": "project_emergence",
+      "project": "jbpm",
+      "description": "Project jbpm first appears in dataset with significant activity"
+    },
+    {
+      "date": "2004-11-26",
+      "type": "project_emergence",
+      "project": "seam2",
+      "description": "Project seam2 first appears in dataset with significant activity"
+    },
+    {
+      "date": "2004-12-04",
+      "type": "project_emergence",
+      "project": "hornetq",
+      "description": "Project hornetq first appears in dataset with significant activity"
+    },
+    {
+      "date": "2005-01-01",
+      "type": "coverage_improvement",
+      "project": "all",
+      "description": "Code signal coverage improvement by 7.4 percentage points"
+    },
+    {
+      "date": "2005-03-14",
+      "type": "project_emergence",
+      "project": "archiva",
+      "description": "Project archiva first appears in dataset with significant activity"
+    },
+    {
+      "date": "2005-05-21",
+      "type": "project_emergence",
+      "project": "groovy",
+      "description": "Project groovy first appears in dataset with significant activity"
+    },
+    {
+      "date": "2005-07-24",
+      "type": "project_emergence",
+      "project": "hadoop",
+      "description": "Project hadoop first appears in dataset with significant activity"
+    },
+    {
+      "date": "2005-12-05",
+      "type": "project_emergence",
+      "project": "drools",
+      "description": "Project drools first appears in dataset with significant activity"
+    },
+    {
+      "date": "2005-12-23",
+      "type": "project_emergence",
+      "project": "jboss-transaction-manager",
+      "description": "Project jboss-transaction-manager first appears in dataset with significant activity"
+    },
+    {
+      "date": "2006-01-01",
+      "type": "coverage_improvement",
+      "project": "all",
+      "description": "Code signal coverage improvement by 8.7 percentage points"
+    },
+    {
+      "date": "2007-01-01",
+      "type": "coverage_improvement",
+      "project": "all",
+      "description": "Code signal coverage improvement by 13.6 percentage points"
+    },
+    {
+      "date": "2007-01-02",
+      "type": "project_emergence",
+      "project": "axis2",
+      "description": "Project axis2 first appears in dataset with significant activity"
+    },
+    {
+      "date": "2007-01-03",
+      "type": "project_emergence",
+      "project": "derby",
+      "description": "Project derby first appears in dataset with significant activity"
+    },
+    {
+      "date": "2007-02-27",
+      "type": "project_emergence",
+      "project": "hbase",
+      "description": "Project hbase first appears in dataset with significant activity"
+    },
+    {
+      "date": "2007-10-10",
+      "type": "project_emergence",
+      "project": "pig",
+      "description": "Project pig first appears in dataset with significant activity"
+    },
+    {
+      "date": "2008-02-28",
+      "type": "project_emergence",
+      "project": "resteasy",
+      "description": "Project resteasy first appears in dataset with significant activity"
+    },
+    {
+      "date": "2008-04-24",
+      "type": "project_emergence",
+      "project": "log4j2",
+      "description": "Project log4j2 first appears in dataset with significant activity"
+    },
+    {
+      "date": "2008-06-02",
+      "type": "project_emergence",
+      "project": "weld",
+      "description": "Project weld first appears in dataset with significant activity"
+    },
+    {
+      "date": "2008-06-06",
+      "type": "project_emergence",
+      "project": "zookeeper",
+      "description": "Project zookeeper first appears in dataset with significant activity"
+    },
+    {
+      "date": "2008-06-17",
+      "type": "project_emergence",
+      "project": "railo",
+      "description": "Project railo first appears in dataset with significant activity"
+    },
+    {
+      "date": "2009-01-01",
+      "type": "coverage_improvement",
+      "project": "all",
+      "description": "Code signal coverage improvement by 10.2 percentage points"
+    },
+    {
+      "date": "2009-01-09",
+      "type": "project_emergence",
+      "project": "izpack",
+      "description": "Project izpack first appears in dataset with significant activity"
+    },
+    {
+      "date": "2009-03-03",
+      "type": "project_emergence",
+      "project": "infinispan",
+      "description": "Project infinispan first appears in dataset with significant activity"
+    },
+    {
+      "date": "2009-03-07",
+      "type": "project_emergence",
+      "project": "cassandra",
+      "description": "Project cassandra first appears in dataset with significant activity"
+    },
+    {
+      "date": "2009-09-30",
+      "type": "project_emergence",
+      "project": "errai",
+      "description": "Project errai first appears in dataset with significant activity"
+    },
+    {
+      "date": "2009-12-20",
+      "type": "project_emergence",
+      "project": "hive",
+      "description": "Project hive first appears in dataset with significant activity"
+    },
+    {
+      "date": "2010-01-01",
+      "type": "coverage_improvement",
+      "project": "all",
+      "description": "Code signal coverage improvement by 5.4 percentage points"
+    },
+    {
+      "date": "2010-04-03",
+      "type": "project_emergence",
+      "project": "spark",
+      "description": "Project spark first appears in dataset with significant activity"
+    },
+    {
+      "date": "2010-11-03",
+      "type": "project_emergence",
+      "project": "switchyard",
+      "description": "Project switchyard first appears in dataset with significant activity"
+    },
+    {
+      "date": "2011-01-01",
+      "type": "coverage_improvement",
+      "project": "all",
+      "description": "Code signal coverage improvement by 6.0 percentage points"
+    },
+    {
+      "date": "2011-07-19",
+      "type": "project_emergence",
+      "project": "kafka",
+      "description": "Project kafka first appears in dataset with significant activity"
+    },
+    {
+      "date": "2013-07-09",
+      "type": "project_emergence",
+      "project": "keycloak",
+      "description": "Project keycloak first appears in dataset with significant activity"
+    },
+    {
+      "date": "2014-06-08",
+      "type": "project_emergence",
+      "project": "flink",
+      "description": "Project flink first appears in dataset with significant activity"
+    },
+    {
+      "date": "2017-01-01",
+      "type": "coverage_decline",
+      "project": "all",
+      "description": "Code signal coverage decline by 6.2 percentage points"
+    }
+  ]
+}

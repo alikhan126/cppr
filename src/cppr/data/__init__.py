@@ -5,6 +5,14 @@ This module provides data models, loading, preprocessing, and scraping functiona
 
 from cppr.data.schemas import CodeSignal, Issue, LabeledIssue, RepoState
 from cppr.data.scraper import GitHubIssuesScraper, ScraperConfig
+from cppr.data.seoss_loader import (
+    SEOSSLoader,
+    SEOSSLoaderBase,
+    SEOSSParquetLoader,
+    SEOSSSQLiteLoader,
+    get_available_projects,
+    load_project_summary,
+)
 
 __all__ = [
     # Data models
@@ -15,4 +23,11 @@ __all__ = [
     # Scraper
     "GitHubIssuesScraper",
     "ScraperConfig",
+    # SEOSS Loaders
+    "SEOSSLoader",
+    "SEOSSLoaderBase",
+    "SEOSSSQLiteLoader",
+    "SEOSSParquetLoader",
+    "get_available_projects",
+    "load_project_summary",
 ]
