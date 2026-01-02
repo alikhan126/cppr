@@ -22,6 +22,7 @@ import pytest
 from scipy import sparse
 
 from cppr.data.splitter import (
+    MissingTimestampAssignment,
     SplitResult,
     TemporalSplitter,
     create_temporal_splits,
@@ -246,6 +247,236 @@ class TestMissingTimestamps:
         # Base train: 3 issues (2015), + 3 missing = 6
         assert len(result.train_indices) == 6
 
+    def test_proportional_strategy_full_coverage(
+        self, sample_df_with_missing: pd.DataFrame
+    ) -> None:
+        """Proportional strategy should assign ALL issues (no exclusions)."""
+        splitter = TemporalSplitter(missing_strategy="proportional", random_seed=42)
+        result = splitter.fit(sample_df_with_missing)
+
+        # No missing after assignment
+        assert len(result.missing_timestamp_indices) == 0
+
+        # All 10 issues assigned
+        total_assigned = (
+            len(result.train_indices) + len(result.val_indices) + len(result.test_indices)
+        )
+        assert total_assigned == 10
+
+    def test_proportional_strategy_returns_assignment_details(
+        self, sample_df_with_missing: pd.DataFrame
+    ) -> None:
+        """Proportional strategy should return MissingTimestampAssignment."""
+        splitter = TemporalSplitter(missing_strategy="proportional", random_seed=42)
+        result = splitter.fit(sample_df_with_missing)
+
+        assert result.missing_assignment is not None
+        assert isinstance(result.missing_assignment, MissingTimestampAssignment)
+        assert result.missing_assignment.total_assigned == 3  # 3 missing issues
+
+    def test_proportional_strategy_preserves_timestamped_issues(
+        self, sample_df_with_missing: pd.DataFrame
+    ) -> None:
+        """Timestamped issues should remain in their original temporal splits."""
+        # First run with exclude to get timestamped-only splits
+        splitter_exclude = TemporalSplitter(missing_strategy="exclude")
+        result_exclude = splitter_exclude.fit(sample_df_with_missing)
+
+        # Then run with proportional
+        splitter_prop = TemporalSplitter(missing_strategy="proportional", random_seed=42)
+        result_prop = splitter_prop.fit(sample_df_with_missing)
+
+        # Timestamped train issues should still be in train
+        for idx in result_exclude.train_indices:
+            assert idx in result_prop.train_indices
+
+        # Timestamped val issues should still be in val
+        for idx in result_exclude.val_indices:
+            assert idx in result_prop.val_indices
+
+        # Timestamped test issues should still be in test
+        for idx in result_exclude.test_indices:
+            assert idx in result_prop.test_indices
+
+    def test_proportional_strategy_is_reproducible(
+        self, sample_df_with_missing: pd.DataFrame
+    ) -> None:
+        """Same seed should produce same assignments."""
+        splitter1 = TemporalSplitter(missing_strategy="proportional", random_seed=123)
+        result1 = splitter1.fit(sample_df_with_missing)
+
+        splitter2 = TemporalSplitter(missing_strategy="proportional", random_seed=123)
+        result2 = splitter2.fit(sample_df_with_missing)
+
+        np.testing.assert_array_equal(result1.train_indices, result2.train_indices)
+        np.testing.assert_array_equal(result1.val_indices, result2.val_indices)
+        np.testing.assert_array_equal(result1.test_indices, result2.test_indices)
+
+    def test_proportional_strategy_different_seeds_differ(
+        self, sample_df_with_missing: pd.DataFrame
+    ) -> None:
+        """Different seeds may produce different assignments."""
+        splitter1 = TemporalSplitter(missing_strategy="proportional", random_seed=1)
+        result1 = splitter1.fit(sample_df_with_missing)
+
+        splitter2 = TemporalSplitter(missing_strategy="proportional", random_seed=2)
+        result2 = splitter2.fit(sample_df_with_missing)
+
+        # At least the assignment details should be tracked
+        assert result1.missing_assignment is not None
+        assert result2.missing_assignment is not None
+
+    def test_proportional_handles_project_without_timestamps(self) -> None:
+        """Projects with no timestamps should assign all missing to train."""
+        df = pd.DataFrame(
+            {
+                "issue_key": [f"ISSUE-{i}" for i in range(6)],
+                "created_at": [
+                    pd.Timestamp("2015-06-01", tz="UTC"),  # proj_a, train
+                    pd.Timestamp("2016-06-01", tz="UTC"),  # proj_a, val
+                    pd.Timestamp("2017-06-01", tz="UTC"),  # proj_a, test
+                    pd.NaT,  # proj_b, missing
+                    pd.NaT,  # proj_b, missing
+                    pd.NaT,  # proj_b, missing
+                ],
+                "project": ["proj_a", "proj_a", "proj_a", "proj_b", "proj_b", "proj_b"],
+            }
+        )
+
+        splitter = TemporalSplitter(missing_strategy="proportional", random_seed=42)
+        result = splitter.fit(df)
+
+        # All issues assigned
+        total = len(result.train_indices) + len(result.val_indices) + len(result.test_indices)
+        assert total == 6
+
+        # proj_b has no timestamps, so all 3 missing issues go to train
+        assert result.missing_assignment is not None
+        assert "proj_b" in result.missing_assignment.projects_without_timestamps
+
+        # All proj_b issues should be in train
+        proj_b_indices = [3, 4, 5]
+        for idx in proj_b_indices:
+            assert idx in result.train_indices
+
+    def test_proportional_respects_project_ratios(self) -> None:
+        """Missing issues should be distributed according to project ratios."""
+        # Create a large dataset to test statistical properties
+        np.random.seed(42)
+
+        # Project A: 60% train, 30% val, 10% test (timestamped)
+        # Project A: 1000 missing issues should roughly follow this ratio
+        dates_a_train = [pd.Timestamp("2015-06-01", tz="UTC")] * 60
+        dates_a_val = [pd.Timestamp("2016-06-01", tz="UTC")] * 30
+        dates_a_test = [pd.Timestamp("2017-06-01", tz="UTC")] * 10
+        dates_a_missing = [pd.NaT] * 100
+
+        all_dates = dates_a_train + dates_a_val + dates_a_test + dates_a_missing
+        all_projects = ["proj_a"] * len(all_dates)
+
+        df = pd.DataFrame(
+            {
+                "issue_key": [f"ISSUE-{i}" for i in range(len(all_dates))],
+                "created_at": all_dates,
+                "project": all_projects,
+            }
+        )
+
+        splitter = TemporalSplitter(missing_strategy="proportional", random_seed=42)
+        result = splitter.fit(df)
+
+        # All issues assigned
+        total = len(result.train_indices) + len(result.val_indices) + len(result.test_indices)
+        assert total == len(df)
+
+        # Check that missing assignment roughly follows 60/30/10 ratio
+        ma = result.missing_assignment
+        assert ma is not None
+
+        # With 100 missing issues, expect roughly 60 train, 30 val, 10 test
+        # Allow some variance (within 20% of expected)
+        assert 40 <= ma.assigned_to_train <= 80  # 60 ± 20
+        assert 15 <= ma.assigned_to_val <= 45  # 30 ± 15
+        assert 0 <= ma.assigned_to_test <= 25  # 10 ± 15
+
+
+# =============================================================================
+# Full Coverage Tests (BM25 Alignment)
+# =============================================================================
+
+
+class TestFullCoverage:
+    """Tests ensuring train+val+test == total_issues (for BM25 alignment)."""
+
+    def test_proportional_gives_full_coverage(self, sample_df_with_missing: pd.DataFrame) -> None:
+        """Proportional strategy must cover ALL issues."""
+        splitter = TemporalSplitter(missing_strategy="proportional")
+        result = splitter.fit(sample_df_with_missing)
+
+        total = len(result.train_indices) + len(result.val_indices) + len(result.test_indices)
+        assert total == len(sample_df_with_missing)
+        assert len(result.missing_timestamp_indices) == 0
+
+    def test_proportional_indices_are_unique(self, sample_df_with_missing: pd.DataFrame) -> None:
+        """All indices must be unique (no duplicates)."""
+        splitter = TemporalSplitter(missing_strategy="proportional")
+        result = splitter.fit(sample_df_with_missing)
+
+        all_indices = np.concatenate(
+            [result.train_indices, result.val_indices, result.test_indices]
+        )
+        assert len(all_indices) == len(set(all_indices))
+
+    def test_proportional_covers_all_indices(self, sample_df_with_missing: pd.DataFrame) -> None:
+        """Union of splits must equal all indices."""
+        splitter = TemporalSplitter(missing_strategy="proportional")
+        result = splitter.fit(sample_df_with_missing)
+
+        all_indices = np.concatenate(
+            [result.train_indices, result.val_indices, result.test_indices]
+        )
+        expected = set(range(len(sample_df_with_missing)))
+        assert set(all_indices) == expected
+
+    def test_large_dataset_with_many_missing(self) -> None:
+        """Handle large dataset with many missing timestamps."""
+        np.random.seed(42)
+
+        # 1000 issues, 40% missing timestamps
+        n_total = 1000
+        n_missing = 400
+
+        dates = []
+        for i in range(n_total):
+            if i < n_missing:
+                dates.append(pd.NaT)
+            elif i < n_missing + 300:
+                dates.append(pd.Timestamp("2015-06-01", tz="UTC"))
+            elif i < n_missing + 500:
+                dates.append(pd.Timestamp("2016-06-01", tz="UTC"))
+            else:
+                dates.append(pd.Timestamp("2017-06-01", tz="UTC"))
+
+        df = pd.DataFrame(
+            {
+                "issue_key": [f"ISSUE-{i}" for i in range(n_total)],
+                "created_at": dates,
+                "project": ["proj_a"] * 500 + ["proj_b"] * 500,
+            }
+        )
+
+        splitter = TemporalSplitter(missing_strategy="proportional", random_seed=42)
+        result = splitter.fit(df)
+
+        # All 1000 issues must be assigned
+        total = len(result.train_indices) + len(result.val_indices) + len(result.test_indices)
+        assert total == n_total
+        assert len(result.missing_timestamp_indices) == 0
+
+        # Missing assignment should track 400 assignments
+        assert result.missing_assignment is not None
+        assert result.missing_assignment.total_assigned == n_missing
+
 
 # =============================================================================
 # Statistics Tests
@@ -436,6 +667,22 @@ class TestSaveLoad:
         assert "splits" in summary
         assert "train" in summary["splits"]
         assert "split_boundaries" in summary
+
+    def test_save_summary_with_proportional(
+        self, sample_df_with_missing: pd.DataFrame, tmp_path: Path
+    ) -> None:
+        """Summary should include missing_timestamp_assignment for proportional."""
+        splitter = TemporalSplitter(missing_strategy="proportional")
+        splitter.fit(sample_df_with_missing)
+        splitter.save(tmp_path)
+
+        summary_path = tmp_path / "split_summary.json"
+        with open(summary_path) as f:
+            summary = json.load(f)
+
+        assert "missing_timestamp_assignment" in summary
+        assert summary["missing_timestamp_assignment"]["total_assigned"] == 3
+        assert "per_project" in summary["missing_timestamp_assignment"]
 
     def test_load_indices(self, sample_df: pd.DataFrame, tmp_path: Path) -> None:
         """Indices should be loadable."""

@@ -14,6 +14,7 @@ from cppr.data.seoss_loader import (
     load_project_summary,
 )
 from cppr.data.splitter import (
+    MissingTimestampAssignment,
     SplitResult,
     SplitStatistics,
     TemporalSplitter,
@@ -41,6 +42,7 @@ __all__ = [
     "TemporalSplitter",
     "SplitResult",
     "SplitStatistics",
+    "MissingTimestampAssignment",
     "create_temporal_splits",
     "verify_project_diversity",
 ]

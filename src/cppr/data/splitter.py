@@ -70,6 +70,18 @@ class SplitStatistics:
 
 
 @dataclass
+class MissingTimestampAssignment:
+    """Details of how missing-timestamp issues were assigned."""
+
+    total_assigned: int = 0
+    assigned_to_train: int = 0
+    assigned_to_val: int = 0
+    assigned_to_test: int = 0
+    per_project: dict[str, dict[str, int]] = field(default_factory=dict)
+    projects_without_timestamps: list[str] = field(default_factory=list)
+
+
+@dataclass
 class SplitResult:
     """Result of temporal splitting."""
 
@@ -86,6 +98,7 @@ class SplitResult:
     val_stats: SplitStatistics | None = None
     test_stats: SplitStatistics | None = None
     excluded_stats: SplitStatistics | None = None
+    missing_assignment: MissingTimestampAssignment | None = None
 
 
 # =============================================================================
@@ -103,15 +116,18 @@ class TemporalSplitter:
         train_end: Last date for training data (inclusive).
         val_end: Last date for validation data (inclusive).
         missing_strategy: How to handle missing timestamps.
-            - "exclude": Exclude from all splits
-            - "train": Assign to train (conservative, default)
+            - "exclude": Exclude from all splits (leaves gaps in BM25 alignment)
+            - "train": Assign all to train (conservative)
+            - "proportional": Distribute by project's temporal split ratios (recommended)
+        random_seed: Seed for reproducible random assignment (used with "proportional").
     """
 
     def __init__(
         self,
         train_end: str = "2015-12-31",
         val_end: str = "2016-12-31",
-        missing_strategy: str = "exclude",
+        missing_strategy: str = "proportional",
+        random_seed: int = 42,
     ) -> None:
         """Initialize splitter with date boundaries.
 
@@ -119,10 +135,15 @@ class TemporalSplitter:
             train_end: Last date for train split (YYYY-MM-DD).
             val_end: Last date for val split (YYYY-MM-DD).
             missing_strategy: How to handle missing timestamps.
+                - "exclude": Exclude from all splits
+                - "train": Assign all to train
+                - "proportional": Distribute by project's temporal split ratios
+            random_seed: Seed for reproducible random assignment.
         """
         self.train_end = train_end
         self.val_end = val_end
         self.missing_strategy = missing_strategy
+        self.random_seed = random_seed
 
         self._result: SplitResult | None = None
         self._df: pd.DataFrame | None = None
@@ -132,7 +153,7 @@ class TemporalSplitter:
         df: pd.DataFrame,
         timestamp_col: str = "created_at",
         issue_key_col: str = "issue_key",
-        project_col: str = "project",  # noqa: ARG002 - reserved for future use
+        project_col: str = "project",
     ) -> SplitResult:
         """Split DataFrame temporally.
 
@@ -150,6 +171,7 @@ class TemporalSplitter:
 
         logger.info(f"Splitting {n_total:,} issues temporally")
         logger.info(f"Boundaries: train <= {self.train_end}, val <= {self.val_end}")
+        logger.info(f"Missing timestamp strategy: {self.missing_strategy}")
 
         # Parse timestamps
         timestamps = pd.to_datetime(df[timestamp_col], errors="coerce")
@@ -164,7 +186,7 @@ class TemporalSplitter:
 
         # Identify missing timestamps
         missing_mask = timestamps.isna()
-        n_missing = missing_mask.sum()
+        n_missing = int(missing_mask.sum())
         missing_indices = np.where(missing_mask)[0]
 
         logger.info(f"Missing timestamps: {n_missing:,} ({n_missing / n_total * 100:.1f}%)")
@@ -175,31 +197,62 @@ class TemporalSplitter:
         val_mask = valid_mask & (timestamps > train_cutoff) & (timestamps <= val_cutoff)
         test_mask = valid_mask & (timestamps > val_cutoff)
 
-        # Extract indices
+        # Extract indices for timestamped issues
         train_indices = np.where(train_mask)[0]
         val_indices = np.where(val_mask)[0]
         test_indices = np.where(test_mask)[0]
 
-        # Handle missing timestamps
-        if self.missing_strategy == "train" and n_missing > 0:
-            logger.info(f"Assigning {n_missing:,} missing-timestamp issues to train")
-            train_indices = np.concatenate([train_indices, missing_indices])
-            train_indices = np.sort(train_indices)
-            missing_indices = np.array([], dtype=np.int64)
+        logger.info(
+            f"Timestamped splits: train={len(train_indices):,}, "
+            f"val={len(val_indices):,}, test={len(test_indices):,}"
+        )
+
+        # Handle missing timestamps based on strategy
+        missing_assignment: MissingTimestampAssignment | None = None
+        remaining_missing = missing_indices.copy()
+
+        if n_missing > 0:
+            if self.missing_strategy == "train":
+                logger.info(f"Assigning all {n_missing:,} missing-timestamp issues to train")
+                train_indices = np.concatenate([train_indices, missing_indices])
+                train_indices = np.sort(train_indices)
+                remaining_missing = np.array([], dtype=np.int64)
+
+            elif self.missing_strategy == "proportional":
+                logger.info(
+                    f"Distributing {n_missing:,} missing-timestamp issues proportionally by project"
+                )
+                (
+                    train_indices,
+                    val_indices,
+                    test_indices,
+                    missing_assignment,
+                ) = self._assign_missing_proportionally(
+                    df=df,
+                    project_col=project_col,
+                    train_indices=train_indices,
+                    val_indices=val_indices,
+                    test_indices=test_indices,
+                    missing_indices=missing_indices,
+                )
+                remaining_missing = np.array([], dtype=np.int64)
+
+            # else: "exclude" - leave missing_indices as is
 
         # Extract issue keys
-        train_keys = df.loc[train_indices, issue_key_col].tolist()
-        val_keys = df.loc[val_indices, issue_key_col].tolist()
-        test_keys = df.loc[test_indices, issue_key_col].tolist()
+        train_keys = df.iloc[train_indices][issue_key_col].tolist()
+        val_keys = df.iloc[val_indices][issue_key_col].tolist()
+        test_keys = df.iloc[test_indices][issue_key_col].tolist()
 
-        # Log split sizes
+        # Log final split sizes
         logger.info(
-            f"Split sizes: train={len(train_indices):,}, val={len(val_indices):,}, test={len(test_indices):,}"
+            f"Final split sizes: train={len(train_indices):,}, "
+            f"val={len(val_indices):,}, test={len(test_indices):,}"
         )
 
         # Verify coverage
         total_assigned = (
-            len(train_indices) + len(val_indices) + len(test_indices) + len(missing_indices)
+            len(train_indices) + len(val_indices) + len(test_indices) + len(remaining_missing)
         )
         if total_assigned != n_total:
             logger.warning(f"Coverage mismatch: {total_assigned:,} assigned vs {n_total:,} total")
@@ -207,8 +260,14 @@ class TemporalSplitter:
         # Verify no overlap
         self._verify_no_overlap(train_indices, val_indices, test_indices)
 
-        # Verify temporal ordering
-        self._verify_temporal_ordering(df, timestamps, train_indices, val_indices, test_indices)
+        # Verify temporal ordering (only for timestamped issues)
+        # Get indices of timestamped issues in each split
+        train_timestamped = train_indices[~missing_mask.iloc[train_indices].values]
+        val_timestamped = val_indices[~missing_mask.iloc[val_indices].values]
+        test_timestamped = test_indices[~missing_mask.iloc[test_indices].values]
+        self._verify_temporal_ordering(
+            df, timestamps, train_timestamped, val_timestamped, test_timestamped
+        )
 
         # Create result
         self._result = SplitResult(
@@ -218,7 +277,7 @@ class TemporalSplitter:
             train_issue_keys=train_keys,
             val_issue_keys=val_keys,
             test_issue_keys=test_keys,
-            missing_timestamp_indices=missing_indices,
+            missing_timestamp_indices=remaining_missing,
             missing_timestamp_strategy=self.missing_strategy,
             split_boundaries={
                 "train_end": self.train_end,
@@ -226,9 +285,110 @@ class TemporalSplitter:
                 "val_end": self.val_end,
                 "test_start": str((pd.Timestamp(self.val_end) + pd.Timedelta(days=1)).date()),
             },
+            missing_assignment=missing_assignment,
         )
 
         return self._result
+
+    def _assign_missing_proportionally(
+        self,
+        df: pd.DataFrame,
+        project_col: str,
+        train_indices: np.ndarray,
+        val_indices: np.ndarray,
+        test_indices: np.ndarray,
+        missing_indices: np.ndarray,
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray, MissingTimestampAssignment]:
+        """Assign missing-timestamp issues proportionally by project.
+
+        For each project, compute train/val/test ratios from timestamped issues,
+        then randomly assign missing-timestamp issues according to those ratios.
+
+        Args:
+            df: DataFrame with issues.
+            project_col: Column containing project names.
+            train_indices: Indices of timestamped train issues.
+            val_indices: Indices of timestamped val issues.
+            test_indices: Indices of timestamped test issues.
+            missing_indices: Indices of issues with missing timestamps.
+
+        Returns:
+            Tuple of (updated_train, updated_val, updated_test, assignment_details).
+        """
+        rng = np.random.default_rng(self.random_seed)
+
+        # Track assignments
+        assignment = MissingTimestampAssignment()
+        new_train: list[int] = []
+        new_val: list[int] = []
+        new_test: list[int] = []
+
+        # Compute per-project ratios from timestamped issues
+        project_ratios: dict[str, tuple[float, float, float]] = {}
+        all_projects = df[project_col].unique()
+
+        for project in all_projects:
+            project_mask = df[project_col] == project
+
+            # Count timestamped issues per split for this project
+            train_count = int(np.sum(project_mask.iloc[train_indices].values))
+            val_count = int(np.sum(project_mask.iloc[val_indices].values))
+            test_count = int(np.sum(project_mask.iloc[test_indices].values))
+            total = train_count + val_count + test_count
+
+            if total == 0:
+                # Project has no timestamped issues - will assign all to train
+                project_ratios[project] = (1.0, 0.0, 0.0)
+                assignment.projects_without_timestamps.append(project)
+                logger.warning(
+                    f"Project '{project}' has no timestamped issues - assigning missing to train"
+                )
+            else:
+                project_ratios[project] = (
+                    train_count / total,
+                    val_count / total,
+                    test_count / total,
+                )
+
+        # Initialize per-project tracking
+        for project in all_projects:
+            assignment.per_project[project] = {"train": 0, "val": 0, "test": 0}
+
+        # Assign each missing-timestamp issue
+        for idx in missing_indices:
+            project = df.iloc[idx][project_col]
+            ratios = project_ratios.get(project, (1.0, 0.0, 0.0))
+
+            # Randomly assign based on ratios
+            split_choice = rng.choice(["train", "val", "test"], p=ratios)
+
+            if split_choice == "train":
+                new_train.append(idx)
+                assignment.assigned_to_train += 1
+            elif split_choice == "val":
+                new_val.append(idx)
+                assignment.assigned_to_val += 1
+            else:
+                new_test.append(idx)
+                assignment.assigned_to_test += 1
+
+            assignment.per_project[project][split_choice] += 1
+
+        assignment.total_assigned = len(missing_indices)
+
+        # Combine with original indices and sort
+        updated_train = np.sort(
+            np.concatenate([train_indices, np.array(new_train, dtype=np.int64)])
+        )
+        updated_val = np.sort(np.concatenate([val_indices, np.array(new_val, dtype=np.int64)]))
+        updated_test = np.sort(np.concatenate([test_indices, np.array(new_test, dtype=np.int64)]))
+
+        logger.info(
+            f"Proportional assignment: train=+{assignment.assigned_to_train:,}, "
+            f"val=+{assignment.assigned_to_val:,}, test=+{assignment.assigned_to_test:,}"
+        )
+
+        return updated_train, updated_val, updated_test, assignment
 
     def compute_statistics(
         self,
@@ -564,14 +724,29 @@ class TemporalSplitter:
                     "project_counts": stats.project_counts,
                 }
 
-        # Edge cases
+        # Edge cases and missing timestamp handling
         summary["edge_cases"] = {
-            "missing_timestamps": len(result.missing_timestamp_indices),
+            "excluded_issues": len(result.missing_timestamp_indices),
             "missing_timestamp_strategy": result.missing_timestamp_strategy,
         }
 
         if result.excluded_stats is not None:
-            summary["edge_cases"]["excluded_issues"] = result.excluded_stats.total_issues
+            summary["edge_cases"]["excluded_stats"] = {
+                "total_issues": result.excluded_stats.total_issues,
+                "project_counts": result.excluded_stats.project_counts,
+            }
+
+        # Missing timestamp assignment details (for proportional strategy)
+        if result.missing_assignment is not None:
+            ma = result.missing_assignment
+            summary["missing_timestamp_assignment"] = {
+                "total_assigned": ma.total_assigned,
+                "assigned_to_train": ma.assigned_to_train,
+                "assigned_to_val": ma.assigned_to_val,
+                "assigned_to_test": ma.assigned_to_test,
+                "projects_without_timestamps": ma.projects_without_timestamps,
+                "per_project": ma.per_project,
+            }
 
         return summary
 
@@ -607,7 +782,8 @@ def create_temporal_splits(
     df: pd.DataFrame,
     train_end: str = "2015-12-31",
     val_end: str = "2016-12-31",
-    missing_strategy: str = "exclude",
+    missing_strategy: str = "proportional",
+    random_seed: int = 42,
     output_dir: str | Path | None = None,
     bm25_matrix: sparse.csr_matrix | None = None,
 ) -> SplitResult:
@@ -618,6 +794,10 @@ def create_temporal_splits(
         train_end: Last date for train split.
         val_end: Last date for val split.
         missing_strategy: How to handle missing timestamps.
+            - "exclude": Leave out (breaks BM25 alignment)
+            - "train": Assign all to train
+            - "proportional": Distribute by project ratios (recommended)
+        random_seed: Seed for reproducible assignment.
         output_dir: Optional directory to save outputs.
         bm25_matrix: Optional BM25 matrix for statistics.
 
@@ -628,6 +808,7 @@ def create_temporal_splits(
         train_end=train_end,
         val_end=val_end,
         missing_strategy=missing_strategy,
+        random_seed=random_seed,
     )
 
     result = splitter.fit(df)
@@ -738,9 +919,15 @@ def main() -> None:
     parser.add_argument(
         "--missing-strategy",
         type=str,
-        choices=["exclude", "train"],
-        default="exclude",
-        help="How to handle missing timestamps",
+        choices=["exclude", "train", "proportional"],
+        default="proportional",
+        help="How to handle missing timestamps (proportional recommended)",
+    )
+    parser.add_argument(
+        "--random-seed",
+        type=int,
+        default=42,
+        help="Random seed for reproducible proportional assignment",
     )
     parser.add_argument(
         "--verify-metadata",
@@ -797,6 +984,7 @@ def main() -> None:
         train_end=args.train_end,
         val_end=args.val_end,
         missing_strategy=args.missing_strategy,
+        random_seed=args.random_seed,
     )
 
     result = splitter.fit(df)
@@ -834,7 +1022,27 @@ def main() -> None:
     )
     print(f"Val: {len(result.val_indices):,} ({len(result.val_indices) / len(df) * 100:.1f}%)")
     print(f"Test: {len(result.test_indices):,} ({len(result.test_indices) / len(df) * 100:.1f}%)")
-    print(f"Excluded (missing timestamps): {len(result.missing_timestamp_indices):,}")
+    print(f"Excluded (unassigned): {len(result.missing_timestamp_indices):,}")
+
+    # Show missing timestamp assignment details
+    if result.missing_assignment is not None:
+        ma = result.missing_assignment
+        print("-" * 60)
+        print(f"Missing timestamp issues assigned: {ma.total_assigned:,}")
+        print(f"  → Train: +{ma.assigned_to_train:,}")
+        print(f"  → Val: +{ma.assigned_to_val:,}")
+        print(f"  → Test: +{ma.assigned_to_test:,}")
+        if ma.projects_without_timestamps:
+            print(f"  Projects with no timestamps: {ma.projects_without_timestamps}")
+
+    # Verify coverage
+    total = len(result.train_indices) + len(result.val_indices) + len(result.test_indices)
+    if total == len(df):
+        print("-" * 60)
+        print(f"✓ Full coverage: {total:,} = {len(df):,} (100%)")
+    else:
+        print(f"⚠ Partial coverage: {total:,} / {len(df):,}")
+
     print("=" * 60)
 
 
