@@ -1,0 +1,164 @@
+{
+  "dataset": "SEOSS-12",
+  "total_issues": 112408,
+  "split_method": "temporal",
+  "split_boundaries": {
+    "train_end": "2015-12-31",
+    "val_start": "2016-01-01",
+    "val_end": "2016-12-31",
+    "test_start": "2017-01-01"
+  },
+  "missing_timestamp_strategy": "proportional",
+  "splits": {
+    "train": {
+      "total_issues": 79001,
+      "date_range": [
+        "2001-10-09",
+        "2015-12-30"
+      ],
+      "issues_with_links": 41717,
+      "issues_without_links": 37284,
+      "bm25_nnz_mean": 4.172,
+      "bm25_nnz_median": 1.0,
+      "bm25_nnz_std": 11.732,
+      "n_projects": 12,
+      "project_counts": {
+        "lucene": 16111,
+        "hbase": 13483,
+        "hive": 12980,
+        "spark": 10817,
+        "derby": 6776,
+        "infinispan": 6012,
+        "teiid": 3669,
+        "flink": 3172,
+        "weld": 2166,
+        "izpack": 1337,
+        "jbehave": 1243,
+        "log4j2": 1235
+      }
+    },
+    "val": {
+      "total_issues": 22875,
+      "date_range": [
+        "2015-12-31",
+        "2016-12-30"
+      ],
+      "issues_with_links": 12341,
+      "issues_without_links": 10534,
+      "bm25_nnz_mean": 4.614,
+      "bm25_nnz_median": 1.0,
+      "bm25_nnz_std": 12.565,
+      "n_projects": 10,
+      "project_counts": {
+        "spark": 9044,
+        "hive": 4094,
+        "hbase": 3694,
+        "flink": 2225,
+        "infinispan": 1266,
+        "lucene": 964,
+        "teiid": 754,
+        "log4j2": 518,
+        "weld": 208,
+        "derby": 108
+      }
+    },
+    "test": {
+      "total_issues": 10532,
+      "date_range": [
+        "2016-12-31",
+        "2017-11-20"
+      ],
+      "issues_with_links": 5461,
+      "issues_without_links": 5071,
+      "bm25_nnz_mean": 4.284,
+      "bm25_nnz_median": 1.0,
+      "bm25_nnz_std": 12.242,
+      "n_projects": 10,
+      "project_counts": {
+        "flink": 2703,
+        "spark": 2344,
+        "hbase": 2070,
+        "infinispan": 1144,
+        "hive": 951,
+        "teiid": 476,
+        "log4j2": 361,
+        "lucene": 254,
+        "weld": 144,
+        "derby": 85
+      }
+    }
+  },
+  "edge_cases": {
+    "excluded_issues": 0,
+    "missing_timestamp_strategy": "proportional"
+  },
+  "missing_timestamp_assignment": {
+    "total_assigned": 44393,
+    "assigned_to_train": 31149,
+    "assigned_to_val": 10145,
+    "assigned_to_test": 3099,
+    "projects_without_timestamps": [],
+    "per_project": {
+      "weld": {
+        "train": 0,
+        "val": 0,
+        "test": 0
+      },
+      "izpack": {
+        "train": 337,
+        "val": 0,
+        "test": 0
+      },
+      "log4j2": {
+        "train": 2,
+        "val": 2,
+        "test": 2
+      },
+      "teiid": {
+        "train": 0,
+        "val": 0,
+        "test": 0
+      },
+      "hive": {
+        "train": 7053,
+        "val": 2187,
+        "test": 521
+      },
+      "hbase": {
+        "train": 5008,
+        "val": 1390,
+        "test": 773
+      },
+      "spark": {
+        "train": 6957,
+        "val": 5876,
+        "test": 1506
+      },
+      "derby": {
+        "train": 2357,
+        "val": 38,
+        "test": 26
+      },
+      "flink": {
+        "train": 154,
+        "val": 102,
+        "test": 124
+      },
+      "jbehave": {
+        "train": 171,
+        "val": 0,
+        "test": 0
+      },
+      "infinispan": {
+        "train": 0,
+        "val": 0,
+        "test": 0
+      },
+      "lucene": {
+        "train": 9110,
+        "val": 550,
+        "test": 147
+      }
+    }
+  }
+}

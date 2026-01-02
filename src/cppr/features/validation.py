@@ -31,6 +31,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+import numpy.typing as npt
 from scipy import sparse
 from sklearn.metrics.pairwise import cosine_similarity
 
@@ -236,7 +237,7 @@ def analyze_fallback_quality(
     code_matrix: sparse.csr_matrix,
     project_centroids: dict[str, list[float]],
     issue_projects: list[str],
-    issues_with_links_mask: np.ndarray,
+    issues_with_links_mask: npt.NDArray[np.bool_],
     sample_size: int = 500,
     random_seed: int = 42,
 ) -> FallbackQualityStats:
