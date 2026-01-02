@@ -64,6 +64,27 @@ Code Signals (CPPR-14):
             code_path="data/features/seoss12/code_signals_bm25.npz",
             splits_dir="data/splits/seoss12",
         )
+
+Context Features (CPPR-15):
+    Extract temporal and metadata context features.
+
+    Usage:
+        from cppr.features import ContextFeatureExtractor, ContextFeatureDataset
+
+        # Extract features from SEOSS data
+        extractor = ContextFeatureExtractor.from_seoss(
+            data_dir="data/processed/seoss12",
+            output_dir="data/features/seoss12",
+        )
+
+        # Get features for a single issue
+        features = extractor.get_features("DERBY-5772")
+
+        # Load as PyTorch Dataset
+        train_ds, val_ds, test_ds = ContextFeatureDataset.from_artifacts(
+            context_dir="data/features/seoss12",
+            splits_dir="data/splits/seoss12",
+        )
 """
 
 from cppr.features.code_dataset import (
@@ -73,6 +94,12 @@ from cppr.features.code_dataset import (
     create_multimodal_dataloaders,
     validate_code_datasets,
     validate_modality_alignment,
+)
+from cppr.features.context_features import (
+    ISSUE_TYPE_VOCAB,
+    PRIORITY_MAPPING,
+    ContextFeatureDataset,
+    ContextFeatureExtractor,
 )
 from cppr.features.extractors import (
     BM25Extractor,
@@ -133,4 +160,10 @@ __all__ = [
     "MultimodalDataset",
     "create_multimodal_dataloaders",
     "validate_modality_alignment",
+    # Context features (CPPR-15)
+    "context_features",
+    "ContextFeatureExtractor",
+    "ContextFeatureDataset",
+    "ISSUE_TYPE_VOCAB",
+    "PRIORITY_MAPPING",
 ]

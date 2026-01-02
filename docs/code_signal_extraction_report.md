@@ -1,8 +1,8 @@
 # Code Signal Extraction Report
 
-**Generated:** January 2026  
-**CPPR Stories:** CPPR-9, CPPR-9A  
-**Dataset:** SEOSS 12 High-Coverage Projects  
+**Generated:** January 2026
+**CPPR Stories:** CPPR-9, CPPR-9A
+**Dataset:** SEOSS 12 High-Coverage Projects
 
 ---
 
@@ -104,10 +104,10 @@ Both extractors implement a common interface for swappability:
 ```python
 class CodeSignalExtractor(ABC):
     KIND: str
-    
+
     @abstractmethod
     def fit(self, file_paths_corpus): ...
-    
+
     @abstractmethod
     def transform(self, file_paths_corpus): ...
 
@@ -448,4 +448,3 @@ data/
 - [Elasticsearch BM25](https://www.elastic.co/blog/practical-bm25-part-2)
 - [SEOSS Dataset](https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/EZFMEO)
 - CPPR Thesis Proposal, Section 4.2.2 (Code Signal Representation)
-
