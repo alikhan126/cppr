@@ -318,7 +318,13 @@ class TestLogFigure:
 
             client = mlflow.tracking.MlflowClient(tracking_uri=temp_tracking_uri)
             artifacts = client.list_artifacts(tracker.run_id, "figures")
-            artifact_names = [a.path for a in artifacts]
+            # Handle both string and bytes paths (MLflow version compatibility)
+            artifact_names = []
+            for a in artifacts:
+                path = a.path
+                if isinstance(path, bytes):
+                    path = path.decode("utf-8")
+                artifact_names.append(path)
             assert "figures/test_plot.png" in artifact_names
 
 
