@@ -40,6 +40,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+import numpy.typing as npt
 import pandas as pd
 from scipy import sparse
 
@@ -85,13 +86,13 @@ class MissingTimestampAssignment:
 class SplitResult:
     """Result of temporal splitting."""
 
-    train_indices: np.ndarray
-    val_indices: np.ndarray
-    test_indices: np.ndarray
+    train_indices: npt.NDArray[np.intp]
+    val_indices: npt.NDArray[np.intp]
+    test_indices: npt.NDArray[np.intp]
     train_issue_keys: list[str]
     val_issue_keys: list[str]
     test_issue_keys: list[str]
-    missing_timestamp_indices: np.ndarray
+    missing_timestamp_indices: npt.NDArray[np.intp]
     missing_timestamp_strategy: str
     split_boundaries: dict[str, str]
     train_stats: SplitStatistics | None = None
@@ -294,11 +295,13 @@ class TemporalSplitter:
         self,
         df: pd.DataFrame,
         project_col: str,
-        train_indices: np.ndarray,
-        val_indices: np.ndarray,
-        test_indices: np.ndarray,
-        missing_indices: np.ndarray,
-    ) -> tuple[np.ndarray, np.ndarray, np.ndarray, MissingTimestampAssignment]:
+        train_indices: npt.NDArray[np.intp],
+        val_indices: npt.NDArray[np.intp],
+        test_indices: npt.NDArray[np.intp],
+        missing_indices: npt.NDArray[np.intp],
+    ) -> tuple[
+        npt.NDArray[np.intp], npt.NDArray[np.intp], npt.NDArray[np.intp], MissingTimestampAssignment
+    ]:
         """Assign missing-timestamp issues proportionally by project.
 
         For each project, compute train/val/test ratios from timestamped issues,
@@ -439,7 +442,7 @@ class TemporalSplitter:
     def _compute_split_stats(
         self,
         name: str,
-        indices: np.ndarray,
+        indices: npt.NDArray[np.intp],
         df: pd.DataFrame,
         bm25_matrix: sparse.csr_matrix | None,
         project_col: str,
@@ -515,9 +518,9 @@ class TemporalSplitter:
 
     def _verify_no_overlap(
         self,
-        train_idx: np.ndarray,
-        val_idx: np.ndarray,
-        test_idx: np.ndarray,
+        train_idx: npt.NDArray[np.intp],
+        val_idx: npt.NDArray[np.intp],
+        test_idx: npt.NDArray[np.intp],
     ) -> None:
         """Verify no overlap between splits."""
         train_set = set(train_idx)
@@ -541,9 +544,9 @@ class TemporalSplitter:
         self,
         df: pd.DataFrame,  # noqa: ARG002 - kept for potential debugging
         timestamps: pd.Series,
-        train_idx: np.ndarray,
-        val_idx: np.ndarray,
-        test_idx: np.ndarray,
+        train_idx: npt.NDArray[np.intp],
+        val_idx: npt.NDArray[np.intp],
+        test_idx: npt.NDArray[np.intp],
     ) -> None:
         """Verify temporal ordering: max(train) < min(val) < max(val) < min(test)."""
         if len(train_idx) == 0 or len(val_idx) == 0 or len(test_idx) == 0:
@@ -751,7 +754,9 @@ class TemporalSplitter:
         return summary
 
     @classmethod
-    def load(cls, output_dir: str | Path) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    def load(
+        cls, output_dir: str | Path
+    ) -> tuple[npt.NDArray[np.intp], npt.NDArray[np.intp], npt.NDArray[np.intp]]:
         """Load split indices from disk.
 
         Args:
@@ -824,9 +829,9 @@ def create_temporal_splits(
 
 def verify_project_diversity(
     df: pd.DataFrame,
-    train_idx: np.ndarray,
-    val_idx: np.ndarray,
-    test_idx: np.ndarray,
+    train_idx: npt.NDArray[np.intp],
+    val_idx: npt.NDArray[np.intp],
+    test_idx: npt.NDArray[np.intp],
     project_col: str = "project",
     min_val_projects: int = 10,
     min_test_projects: int = 10,
