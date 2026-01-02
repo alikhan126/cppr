@@ -85,6 +85,27 @@ Context Features (CPPR-15):
             context_dir="data/features/seoss12",
             splits_dir="data/splits/seoss12",
         )
+
+Full Multimodal Dataset (CPPR-16):
+    Unified dataset combining all modalities for model training.
+
+    Usage:
+        from cppr.features import get_multimodal_dataloaders, FullMultimodalDataset
+
+        # Full multimodal with all features
+        train_loader, val_loader, test_loader = get_multimodal_dataloaders(
+            feature_dir="data/features/seoss12",
+            splits_dir="data/splits/seoss12",
+        )
+
+        # Text-only baseline
+        train_loader, val_loader, test_loader = get_multimodal_dataloaders(
+            feature_dir="data/features/seoss12",
+            splits_dir="data/splits/seoss12",
+            use_code=False,
+            use_temporal=False,
+            use_metadata=False,
+        )
 """
 
 from cppr.features.code_dataset import (
@@ -109,6 +130,15 @@ from cppr.features.extractors import (
     compute_sparsity_stats,
     create_extractor,
     verify_matrix_shape,
+)
+from cppr.features.multimodal import (
+    FullMultimodalDataset,
+    MultimodalBatch,
+    generate_multimodal_metadata,
+    get_multimodal_dataloaders,
+    multimodal_collate,
+    multimodal_collate_dense,
+    validate_multimodal_dataset,
 )
 from cppr.features.text_dataset import (
     TextEmbeddingDataset,
@@ -166,4 +196,13 @@ __all__ = [
     "ContextFeatureDataset",
     "ISSUE_TYPE_VOCAB",
     "PRIORITY_MAPPING",
+    # Full multimodal (CPPR-16)
+    "multimodal",
+    "FullMultimodalDataset",
+    "MultimodalBatch",
+    "multimodal_collate",
+    "multimodal_collate_dense",
+    "get_multimodal_dataloaders",
+    "generate_multimodal_metadata",
+    "validate_multimodal_dataset",
 ]
