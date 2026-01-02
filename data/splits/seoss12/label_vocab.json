@@ -1,0 +1,14 @@
+{
+  "derby": 0,
+  "flink": 1,
+  "hbase": 2,
+  "hive": 3,
+  "infinispan": 4,
+  "izpack": 5,
+  "jbehave": 6,
+  "log4j2": 7,
+  "lucene": 8,
+  "spark": 9,
+  "teiid": 10,
+  "weld": 11
+}
