@@ -30,6 +30,15 @@ features:
     - text_mentions             # Tier 2: File paths mentioned in issue text
     - label_centroid            # Tier 3: Centroid of label's historical files
 
+# Code signal extraction settings (BM25/TF-IDF)
+code_signals:
+  extractor_type: bm25          # "bm25" or "tfidf"
+  k1: 1.5                       # BM25 term frequency saturation (standard: 1.5)
+  b: 0.75                       # BM25 length normalization (standard: 0.75)
+  normalize_output: true        # L2 normalize vectors for cosine similarity
+  max_files_per_issue: 100      # Cap files per issue (handles outliers)
+  min_df: 1                     # Minimum document frequency for vocabulary
+
 # Embeddings settings (for DVC pipeline)
 embeddings:
   model_name: all-MiniLM-L6-v2
