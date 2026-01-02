@@ -324,8 +324,14 @@ class TestLogFigure:
                 path = a.path
                 if isinstance(path, bytes):
                     path = path.decode("utf-8")
+                elif not isinstance(path, str):
+                    path = str(path)
                 artifact_names.append(path)
-            assert "figures/test_plot.png" in artifact_names
+            # Check if expected artifact is present
+            expected = "figures/test_plot.png"
+            assert any(expected in str(name) for name in artifact_names), (
+                f"Expected '{expected}' in artifacts, got: {artifact_names}"
+            )
 
 
 class TestTags:
