@@ -1,0 +1,134 @@
+{
+  "dataset": "SEOSS-12",
+  "total_issues": 68015,
+  "split_method": "temporal",
+  "split_boundaries": {
+    "train_end": "2015-12-31",
+    "val_start": "2016-01-01",
+    "val_end": "2016-12-31",
+    "test_start": "2017-01-01"
+  },
+  "missing_timestamp_strategy": "exclude",
+  "splits": {
+    "train": {
+      "total_issues": 47852,
+      "date_range": [
+        "2001-10-09",
+        "2015-12-30"
+      ],
+      "issues_with_links": 24938,
+      "issues_without_links": 22914,
+      "bm25_nnz_mean": 4.023,
+      "bm25_nnz_median": 1.0,
+      "bm25_nnz_std": 11.376,
+      "n_projects": 12,
+      "project_counts": {
+        "hbase": 8475,
+        "lucene": 7001,
+        "infinispan": 6012,
+        "hive": 5927,
+        "derby": 4419,
+        "spark": 3860,
+        "teiid": 3669,
+        "flink": 3018,
+        "weld": 2166,
+        "log4j2": 1233,
+        "jbehave": 1072,
+        "izpack": 1000
+      },
+      "bm25_nnz_max": 100,
+      "bm25_nnz_min": 0,
+      "bm25_nnz_p25": 0.0,
+      "bm25_nnz_p75": 3.0,
+      "bm25_zero_rows": 22914,
+      "bm25_zero_rows_pct": 47.9
+    },
+    "val": {
+      "total_issues": 12730,
+      "date_range": [
+        "2015-12-31",
+        "2016-12-30"
+      ],
+      "issues_with_links": 6681,
+      "issues_without_links": 6049,
+      "bm25_nnz_mean": 4.352,
+      "bm25_nnz_median": 1.0,
+      "bm25_nnz_std": 12.123,
+      "n_projects": 10,
+      "project_counts": {
+        "spark": 3168,
+        "hbase": 2304,
+        "flink": 2123,
+        "hive": 1907,
+        "infinispan": 1266,
+        "teiid": 754,
+        "log4j2": 516,
+        "lucene": 414,
+        "weld": 208,
+        "derby": 70
+      },
+      "bm25_nnz_max": 100,
+      "bm25_nnz_min": 0,
+      "bm25_nnz_p25": 0.0,
+      "bm25_nnz_p75": 3.0,
+      "bm25_zero_rows": 6049,
+      "bm25_zero_rows_pct": 47.5
+    },
+    "test": {
+      "total_issues": 7433,
+      "date_range": [
+        "2016-12-31",
+        "2017-11-20"
+      ],
+      "issues_with_links": 3796,
+      "issues_without_links": 3637,
+      "bm25_nnz_mean": 3.931,
+      "bm25_nnz_median": 1.0,
+      "bm25_nnz_std": 11.132,
+      "n_projects": 10,
+      "project_counts": {
+        "flink": 2579,
+        "hbase": 1297,
+        "infinispan": 1144,
+        "spark": 838,
+        "teiid": 476,
+        "hive": 430,
+        "log4j2": 359,
+        "weld": 144,
+        "lucene": 107,
+        "derby": 59
+      },
+      "bm25_nnz_max": 100,
+      "bm25_nnz_min": 0,
+      "bm25_nnz_p25": 0.0,
+      "bm25_nnz_p75": 3.0,
+      "bm25_zero_rows": 3637,
+      "bm25_zero_rows_pct": 48.9
+    }
+  },
+  "edge_cases": {
+    "missing_timestamps": 44393,
+    "missing_timestamp_strategy": "exclude",
+    "excluded_issues": 44393
+  },
+  "consistency_check": {
+    "matches_cppr9_bm25_extraction": true,
+    "train_size_match": true,
+    "val_size_match": true,
+    "test_size_match": true,
+    "verified_temporal_ordering": true,
+    "verified_no_overlap": true
+  },
+  "notes": [
+    "izpack and jbehave inactive post-2015 (no val/test issues)",
+    "Missing timestamps (44,393 issues, 39.5%) excluded from temporal splits",
+    "BM25 zero rows are expected (issues without trace links)",
+    "All 12 projects represented in train, 10 in val/test"
+  ],
+  "figures": [
+    "figures/fig18_temporal_split_timeline.png",
+    "figures/fig19_split_project_distribution.png",
+    "figures/fig20_bm25_nnz_per_split.png",
+    "figures/fig21_split_coverage_pie.png"
+  ]
+}

@@ -13,6 +13,13 @@ from cppr.data.seoss_loader import (
     get_available_projects,
     load_project_summary,
 )
+from cppr.data.splitter import (
+    SplitResult,
+    SplitStatistics,
+    TemporalSplitter,
+    create_temporal_splits,
+    verify_project_diversity,
+)
 
 __all__ = [
     # Data models
@@ -30,4 +37,10 @@ __all__ = [
     "SEOSSParquetLoader",
     "get_available_projects",
     "load_project_summary",
+    # Splitter
+    "TemporalSplitter",
+    "SplitResult",
+    "SplitStatistics",
+    "create_temporal_splits",
+    "verify_project_diversity",
 ]
