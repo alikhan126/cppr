@@ -3,6 +3,14 @@
 This module provides data models, loading, preprocessing, and scraping functionality.
 """
 
+from cppr.data.dataset import (
+    LABEL_VOCAB,
+    LABEL_VOCAB_INV,
+    SEOSSDataset,
+    collate_sparse_to_dense,
+    create_dataloaders,
+    validate_datasets,
+)
 from cppr.data.schemas import CodeSignal, Issue, LabeledIssue, RepoState
 from cppr.data.scraper import GitHubIssuesScraper, ScraperConfig
 from cppr.data.seoss_loader import (
@@ -45,4 +53,11 @@ __all__ = [
     "MissingTimestampAssignment",
     "create_temporal_splits",
     "verify_project_diversity",
+    # Dataset
+    "SEOSSDataset",
+    "LABEL_VOCAB",
+    "LABEL_VOCAB_INV",
+    "collate_sparse_to_dense",
+    "create_dataloaders",
+    "validate_datasets",
 ]
