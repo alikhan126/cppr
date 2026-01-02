@@ -5,6 +5,7 @@ This package contains modules for extracting features from GitHub issues:
 - text_embeddings: SBERT text embedding pipeline (CPPR-13)
 - text_dataset: PyTorch Dataset for text embeddings
 - code_signals: Code proximity signals from linked PRs/commits
+- code_dataset: PyTorch Dataset for code signals (CPPR-14)
 - extractors: Strategy Pattern extractors (BM25, TF-IDF)
 
 Code Signal Extractors:
@@ -44,8 +45,35 @@ Text Embeddings (CPPR-13):
             embeddings_path="data/features/seoss12/text_embeddings.npy",
             splits_dir="data/splits/seoss12",
         )
+
+Code Signals (CPPR-14):
+    Load BM25 code signals as PyTorch Dataset.
+
+    Usage:
+        from cppr.features import CodeSignalDataset, MultimodalDataset
+
+        # Load code signals only
+        train_ds, val_ds, test_ds = CodeSignalDataset.from_artifacts(
+            signals_path="data/features/seoss12/code_signals_bm25.npz",
+            splits_dir="data/splits/seoss12",
+        )
+
+        # Load combined multimodal features (text + code)
+        train_ds, val_ds, test_ds = MultimodalDataset.from_artifacts(
+            text_path="data/features/seoss12/text_embeddings.npy",
+            code_path="data/features/seoss12/code_signals_bm25.npz",
+            splits_dir="data/splits/seoss12",
+        )
 """
 
+from cppr.features.code_dataset import (
+    CodeSignalDataset,
+    MultimodalDataset,
+    create_code_dataloaders,
+    create_multimodal_dataloaders,
+    validate_code_datasets,
+    validate_modality_alignment,
+)
 from cppr.features.extractors import (
     BM25Extractor,
     CodeSignalExtractor,
@@ -75,6 +103,7 @@ __all__ = [
     "text_embeddings",
     "text_dataset",
     "code_signals",
+    "code_dataset",
     "extractors",
     "validation",
     # Extractor classes
@@ -96,4 +125,12 @@ __all__ = [
     "TextEmbeddingDataset",
     "create_text_dataloaders",
     "validate_text_datasets",
+    # Code signals dataset (CPPR-14)
+    "CodeSignalDataset",
+    "create_code_dataloaders",
+    "validate_code_datasets",
+    # Multimodal (CPPR-16)
+    "MultimodalDataset",
+    "create_multimodal_dataloaders",
+    "validate_modality_alignment",
 ]
