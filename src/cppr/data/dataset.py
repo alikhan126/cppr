@@ -80,7 +80,7 @@ def load_label_vocab(path: str | Path) -> dict[str, int]:
 # =============================================================================
 
 
-class SEOSSDataset(Dataset):  # type: ignore[misc]
+class SEOSSDataset(Dataset):  # type: ignore
     """PyTorch Dataset for SEOSS-12 issues with BM25 features.
 
     Wraps a sparse BM25 matrix and integer project labels, providing

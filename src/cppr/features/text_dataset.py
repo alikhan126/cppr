@@ -41,7 +41,7 @@ logger = logging.getLogger(__name__)
 # =============================================================================
 
 
-class TextEmbeddingDataset(Dataset):  # type: ignore[misc]
+class TextEmbeddingDataset(Dataset):  # type: ignore
     """PyTorch Dataset for precomputed text embeddings.
 
     Wraps dense text embeddings and integer project labels, providing
