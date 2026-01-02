@@ -1,0 +1,20 @@
+{
+  "generated_at": "2026-01-01T20:05:46.507591",
+  "method": "inverse_frequency",
+  "n_samples": 112408,
+  "n_classes": 12,
+  "weights": {
+    "spark": 0.421857,
+    "hbase": 0.486691,
+    "hive": 0.519686,
+    "lucene": 0.540558,
+    "infinispan": 1.112246,
+    "flink": 1.156461,
+    "derby": 1.344143,
+    "teiid": 1.912091,
+    "weld": 3.720148,
+    "log4j2": 4.431094,
+    "izpack": 7.006233,
+    "jbehave": 7.536069
+  }
+}

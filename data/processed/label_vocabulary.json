@@ -1,0 +1,131 @@
+{
+  "generated_at": "2026-01-01T20:05:52.090961",
+  "projects": [
+    "derby",
+    "flink",
+    "hbase",
+    "hive",
+    "infinispan",
+    "izpack",
+    "jbehave",
+    "log4j2",
+    "lucene",
+    "spark",
+    "teiid",
+    "weld"
+  ],
+  "issue_types": [
+    "Brainstorming",
+    "Bug",
+    "Component Upgrade",
+    "Component Upgrade Subtask",
+    "Dependency upgrade",
+    "Documentation",
+    "Enhancement",
+    "Epic",
+    "Feature Request",
+    "Github Integration",
+    "IT Help",
+    "Improvement",
+    "New Feature",
+    "New Git Repo",
+    "New JIRA Project",
+    "Patch",
+    "Quality Risk",
+    "Question",
+    "Release",
+    "Request",
+    "Story",
+    "Sub-task",
+    "Task",
+    "Technical task",
+    "Test",
+    "Umbrella",
+    "Wish"
+  ],
+  "priorities": [
+    "Blocker",
+    "Critical",
+    "High",
+    "Highest",
+    "Low",
+    "Lowest",
+    "Major",
+    "Medium",
+    "Minor",
+    "Optional",
+    "Trivial"
+  ],
+  "statuses": [
+    "Closed",
+    "Coding In Progress",
+    "In Progress",
+    "New",
+    "Open",
+    "Patch Available",
+    "Pull Request Sent",
+    "Reopened",
+    "Resolved"
+  ],
+  "resolutions": [
+    "Auto Closed",
+    "Cannot Reproduce",
+    "Cannot Reproduce Bug",
+    "Deferred",
+    "Delivered",
+    "Done",
+    "Duplicate",
+    "Duplicate Issue",
+    "Feedback Received",
+    "Fixed",
+    "Implemented",
+    "Incomplete",
+    "Incomplete Description",
+    "Information Provided",
+    "Invalid",
+    "Later",
+    "Migrated to another ITS",
+    "Not A Bug",
+    "Not A Problem",
+    "Out of Date",
+    "Partially Completed",
+    "Pending Closed",
+    "Rejected",
+    "Resolved",
+    "Unresolved",
+    "Won't Do",
+    "Won't Fix",
+    "Workaround",
+    "Works for Me"
+  ],
+  "coverage_summary": {
+    "project": {
+      "coverage_pct": 100.0,
+      "unique_values": 12
+    },
+    "issue_type": {
+      "coverage_pct": 100.0,
+      "unique_values": 27
+    },
+    "priority": {
+      "coverage_pct": 99.75,
+      "unique_values": 11
+    },
+    "status": {
+      "coverage_pct": 100.0,
+      "unique_values": 9
+    },
+    "resolution": {
+      "coverage_pct": 82.2,
+      "unique_values": 29
+    },
+    "assignee": {
+      "coverage_pct": 69.72,
+      "unique_values": 2975
+    },
+    "reporter": {
+      "coverage_pct": 100.0,
+      "unique_values": 12921
+    }
+  }
+}

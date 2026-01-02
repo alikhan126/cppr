@@ -1,0 +1,37 @@
+{
+  "generated_at": "2026-01-01T20:05:49.470452",
+  "note": "Kubernetes not in SEOSS - using top high-coverage projects instead",
+  "recommendation": "Multi-project benchmark (12 high-coverage projects)",
+  "top_5_projects": [
+    {
+      "project": "spark",
+      "total_issues": 22205,
+      "coverage_pct": 54.8,
+      "rank": 1
+    },
+    {
+      "project": "hbase",
+      "total_issues": 19247,
+      "coverage_pct": 55.8,
+      "rank": 2
+    },
+    {
+      "project": "hive",
+      "total_issues": 18025,
+      "coverage_pct": 55.5,
+      "rank": 3
+    },
+    {
+      "project": "lucene",
+      "total_issues": 17329,
+      "coverage_pct": 56.2,
+      "rank": 4
+    },
+    {
+      "project": "infinispan",
+      "total_issues": 8422,
+      "coverage_pct": 60.2,
+      "rank": 5
+    }
+  ]
+}
