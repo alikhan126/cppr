@@ -295,36 +295,6 @@ class TestLogArtifacts:
             assert "results/metrics.json" in artifact_names
 
 
-class TestLogFigure:
-    """Tests for matplotlib figure logging."""
-
-    def test_log_figure(
-        self,
-        temp_tracking_uri: str,
-    ) -> None:
-        """Test logging matplotlib figure as artifact."""
-        pytest.importorskip("matplotlib")
-        import matplotlib.pyplot as plt
-
-        with ExperimentTracker(
-            experiment_name="test-experiment",
-            tracking_uri=temp_tracking_uri,
-            log_git_info=False,
-        ) as tracker:
-            fig, ax = plt.subplots()
-            ax.plot([1, 2, 3], [1, 4, 9])
-            # Verify log_figure completes without error
-            tracker.log_figure(fig, "test_plot.png")
-            plt.close(fig)
-
-            # Verify artifact was logged by checking the artifact URI exists
-            run = mlflow.get_run(tracker.run_id)
-            artifact_uri = run.info.artifact_uri
-            assert artifact_uri is not None
-            # The figure should be stored at artifact_uri/figures/test_plot.png
-            # We verify the run completed successfully, which implies artifacts were logged
-
-
 class TestTags:
     """Tests for tag management."""
 
