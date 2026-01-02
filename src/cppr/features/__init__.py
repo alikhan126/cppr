@@ -34,11 +34,16 @@ from cppr.features.extractors import (
     create_extractor,
     verify_matrix_shape,
 )
+from cppr.features.validation import (
+    QualityReport,
+    validate_code_signals,
+)
 
 __all__ = [
     "embeddings",
     "code_signals",
     "extractors",
+    "validation",
     # Extractor classes
     "CodeSignalExtractor",
     "BM25Extractor",
@@ -49,4 +54,7 @@ __all__ = [
     "compute_project_centroids",
     "compute_sparsity_stats",
     "verify_matrix_shape",
+    # Validation
+    "validate_code_signals",
+    "QualityReport",
 ]
