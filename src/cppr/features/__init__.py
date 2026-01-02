@@ -1,7 +1,9 @@
 """Feature extraction modules for CPPR.
 
 This package contains modules for extracting features from GitHub issues:
-- embeddings: Text embeddings using sentence-transformers
+- embeddings: Text embeddings using sentence-transformers (legacy)
+- text_embeddings: SBERT text embedding pipeline (CPPR-13)
+- text_dataset: PyTorch Dataset for text embeddings
 - code_signals: Code proximity signals from linked PRs/commits
 - extractors: Strategy Pattern extractors (BM25, TF-IDF)
 
@@ -23,6 +25,25 @@ Code Signal Extractors:
         corpus = [["src/App.java", "pom.xml"], ["src/Test.java"]]
         extractor.fit(corpus)
         signals = extractor.transform(corpus)
+
+Text Embeddings (CPPR-13):
+    Generate SBERT embeddings for issue text.
+
+    Usage:
+        from cppr.features import TextEmbeddingGenerator, TextEmbeddingDataset
+
+        # Generate embeddings
+        generator = TextEmbeddingGenerator()
+        embeddings, metadata = generator.generate_from_parquet(
+            data_dir="data/processed/seoss12",
+            output_dir="data/features/seoss12",
+        )
+
+        # Load as PyTorch Dataset
+        train_ds, val_ds, test_ds = TextEmbeddingDataset.from_artifacts(
+            embeddings_path="data/features/seoss12/text_embeddings.npy",
+            splits_dir="data/splits/seoss12",
+        )
 """
 
 from cppr.features.extractors import (
@@ -34,13 +55,25 @@ from cppr.features.extractors import (
     create_extractor,
     verify_matrix_shape,
 )
+from cppr.features.text_dataset import (
+    TextEmbeddingDataset,
+    create_text_dataloaders,
+    validate_text_datasets,
+)
+from cppr.features.text_embeddings import (
+    TextEmbeddingGenerator,
+    preprocess_issue_text,
+)
 from cppr.features.validation import (
     QualityReport,
     validate_code_signals,
 )
 
 __all__ = [
+    # Modules
     "embeddings",
+    "text_embeddings",
+    "text_dataset",
     "code_signals",
     "extractors",
     "validation",
@@ -54,7 +87,13 @@ __all__ = [
     "compute_project_centroids",
     "compute_sparsity_stats",
     "verify_matrix_shape",
-    # Validation
+    # Validation (code signals)
     "validate_code_signals",
     "QualityReport",
+    # Text embeddings (CPPR-13)
+    "TextEmbeddingGenerator",
+    "preprocess_issue_text",
+    "TextEmbeddingDataset",
+    "create_text_dataloaders",
+    "validate_text_datasets",
 ]
