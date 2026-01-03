@@ -188,4 +188,80 @@ For thesis Appendix:
 
 ---
 
+---
+
+## CPPR-18: Static BERT Baseline Results
+
+> **EPIC-4 Baseline Implementation - January 3, 2026**
+
+### Model Architecture
+
+```
+StaticBERTClassifier(
+    input_dim=384,      # SBERT all-MiniLM-L6-v2
+    hidden_dim=256,     # Hidden layer
+    num_classes=12,     # SEOSS-12 projects
+    dropout=0.3         # Regularization
+)
+Total parameters: 101,644
+```
+
+### Training Configuration
+
+| Parameter | Value |
+|-----------|-------|
+| Optimizer | AdamW |
+| Learning rate | 0.001 |
+| Weight decay | 0.01 |
+| Batch size | 64 |
+| Max epochs | 50 |
+| Early stopping | 10 epochs |
+| LR scheduler | ReduceLROnPlateau |
+| Loss | Weighted CrossEntropy |
+
+### Results Summary
+
+| Metric | Target | Val | Test | Status |
+|--------|--------|-----|------|--------|
+| Macro F1 | ≥50% | **82.0%** | 79.1% | ✅ |
+| Micro F1 | ≥65% | **87.0%** | 86.5% | ✅ |
+| Accuracy | - | 87.0% | 86.5% | ✅ |
+| All classes ≥30% F1 | Yes | Min 45.8% | - | ✅ |
+
+Best epoch: 35
+
+### Per-Class Validation F1
+
+| Project | F1 Score | Support |
+|---------|----------|---------|
+| izpack | 0.932 | 670 |
+| lucene | 0.910 | 3,943 |
+| hbase | 0.890 | 3,850 |
+| infinispan | 0.884 | 3,484 |
+| hive | 0.882 | 4,588 |
+| log4j2 | 0.876 | 792 |
+| jbehave | 0.866 | 487 |
+| derby | 0.851 | 884 |
+| flink | 0.842 | 1,585 |
+| spark | 0.800 | 2,112 |
+| teiid | 0.652 | 406 |
+| weld | 0.458 | 74 |
+
+### Key Insights
+
+1. **Class weights work well**: Inverse-frequency weighting enables 82% macro F1 despite 35.7× imbalance
+2. **Minority classes learned**: Even izpack (0.6% of train) achieves 93% F1
+3. **Challenging classes**: weld (45.8%) and teiid (65.2%) have lower F1 due to small val splits
+4. **Text is informative**: Frozen SBERT embeddings alone achieve strong classification
+
+### Artifacts
+
+| Artifact | Path |
+|----------|------|
+| Best checkpoint | `models/checkpoints/static_bert_baseline_best.pt` |
+| Val metrics | `data/features/seoss12/static_bert_val_metrics.json` |
+| Test metrics | `data/features/seoss12/static_bert_test_metrics.json` |
+
+---
+
 *These notes support thesis Sections 4.1-4.3 (Dataset, Feature Engineering, Experimental Setup).*
