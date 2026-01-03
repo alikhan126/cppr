@@ -260,8 +260,8 @@ def main(feature_dir: str, splits_dir: str, quick: bool = False) -> int:
         try:
             batch = next(iter(loader))
 
-            # Check batch contents
-            has_labels = "labels" in batch
+            # Check batch contents (note: batch uses 'label' not 'labels')
+            has_labels = "label" in batch or "labels" in batch
             has_text = "text" in batch
             has_code = "code" in batch
             has_temporal = "temporal" in batch
@@ -271,11 +271,20 @@ def main(feature_dir: str, splits_dir: str, quick: bool = False) -> int:
             print_check(True, f"{name} loader: batch fetched")
 
             if has_labels:
-                print(f"    labels: {batch['labels'].shape}")
+                label_key = "label" if "label" in batch else "labels"
+                labels_info = batch[label_key].shape if hasattr(batch[label_key], 'shape') else f"({len(batch[label_key])},)"
+                print(f"    labels: {labels_info}")
             if has_text:
                 print(f"    text: {batch['text'].shape}")
             if has_code:
-                print(f"    code: {len(batch['code'])} sparse rows")
+                # Handle sparse code - it's a list of sparse rows or a sparse matrix
+                code_data = batch['code']
+                if isinstance(code_data, list):
+                    print(f"    code: {len(code_data)} sparse rows")
+                elif hasattr(code_data, 'shape'):
+                    print(f"    code: {code_data.shape} sparse")
+                else:
+                    print(f"    code: sparse batch")
             if has_temporal:
                 print(f"    temporal: {batch['temporal'].shape}")
             if has_issue_type:
