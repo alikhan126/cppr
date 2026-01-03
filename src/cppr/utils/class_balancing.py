@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 import numpy as np
+import numpy.typing as npt
 import torch
 import torch.nn as nn
 
@@ -33,7 +34,7 @@ import torch.nn as nn
 WeightingStrategy = Literal["inverse_frequency", "balanced", "sqrt_inverse", "effective_number"]
 
 
-def compute_gini_coefficient(counts: list[int] | np.ndarray) -> float:
+def compute_gini_coefficient(counts: list[int] | npt.NDArray[Any]) -> float:
     """Compute the Gini coefficient for class imbalance measurement.
 
     The Gini coefficient measures inequality in a distribution:
@@ -68,7 +69,7 @@ def compute_gini_coefficient(counts: list[int] | np.ndarray) -> float:
     return float(max(0.0, gini))
 
 
-def compute_effective_number_of_classes(counts: list[int] | np.ndarray) -> float:
+def compute_effective_number_of_classes(counts: list[int] | npt.NDArray[Any]) -> float:
     """Compute the effective number of classes using entropy.
 
     This metric indicates how many classes effectively contribute to the
@@ -98,7 +99,7 @@ def compute_effective_number_of_classes(counts: list[int] | np.ndarray) -> float
 
 
 def compute_class_weights(
-    labels: np.ndarray,
+    labels: npt.NDArray[Any],
     strategy: WeightingStrategy = "inverse_frequency",
     num_classes: int | None = None,
     return_dict: bool = False,
