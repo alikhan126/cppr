@@ -9,6 +9,9 @@ Components:
     - TemporalAccuracyMatrix: Track temporal accuracy for continual learning (CPPR-19)
     - compute_backward_transfer: BWT metric for catastrophic forgetting
     - ReplayBuffer: Experience replay buffer with reservoir sampling (CPPR-20)
+    - EWCState: Elastic Weight Consolidation state container (CPPR-21)
+    - compute_fisher: Compute diagonal Fisher Information Matrix (CPPR-21)
+    - ewc_penalty: Compute EWC regularization penalty (CPPR-21)
 """
 
 from __future__ import annotations
@@ -20,6 +23,18 @@ from cppr.training.continual_metrics import (
     compute_backward_transfer,
     compute_forgetting_rate,
     compute_forward_transfer,
+)
+from cppr.training.ewc import (
+    EWCState,
+    FisherAnalysis,
+    analyze_fisher,
+    compute_fisher,
+    compute_fisher_batched,
+    consolidate_ewc_state,
+    create_ewc_state_from_model,
+    ewc_penalty,
+    load_ewc_state,
+    save_ewc_state,
 )
 from cppr.training.metrics import compute_metrics, compute_per_class_f1
 from cppr.training.replay_buffer import (
@@ -51,6 +66,17 @@ __all__ = [
     "ReplayBuffer",
     "BufferStatistics",
     "create_mixed_batch",
+    # Elastic Weight Consolidation (CPPR-21)
+    "EWCState",
+    "FisherAnalysis",
+    "compute_fisher",
+    "compute_fisher_batched",
+    "consolidate_ewc_state",
+    "create_ewc_state_from_model",
+    "ewc_penalty",
+    "analyze_fisher",
+    "save_ewc_state",
+    "load_ewc_state",
     # Visualization (CPPR-19)
     "plot_forgetting_curves",
     "plot_bwt_over_time",
