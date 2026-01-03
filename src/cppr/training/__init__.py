@@ -8,6 +8,7 @@ Components:
     - compute_metrics: Compute classification metrics (F1, confusion matrix)
     - TemporalAccuracyMatrix: Track temporal accuracy for continual learning (CPPR-19)
     - compute_backward_transfer: BWT metric for catastrophic forgetting
+    - ReplayBuffer: Experience replay buffer with reservoir sampling (CPPR-20)
 """
 
 from __future__ import annotations
@@ -21,6 +22,11 @@ from cppr.training.continual_metrics import (
     compute_forward_transfer,
 )
 from cppr.training.metrics import compute_metrics, compute_per_class_f1
+from cppr.training.replay_buffer import (
+    BufferStatistics,
+    ReplayBuffer,
+    create_mixed_batch,
+)
 from cppr.training.trainer import StaticBERTTrainer
 from cppr.training.visualization import (
     create_all_visualizations,
@@ -41,6 +47,10 @@ __all__ = [
     "compute_forgetting_rate",
     "compute_average_forgetting",
     "compute_average_accuracy",
+    # Experience Replay (CPPR-20)
+    "ReplayBuffer",
+    "BufferStatistics",
+    "create_mixed_batch",
     # Visualization (CPPR-19)
     "plot_forgetting_curves",
     "plot_bwt_over_time",
