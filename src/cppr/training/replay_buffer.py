@@ -43,6 +43,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
+import numpy.typing as npt
 import torch
 
 logger = logging.getLogger(__name__)
@@ -251,7 +252,7 @@ class ReplayBuffer:
 
         # Sample random indices (with replacement if batch_size > size)
         if actual_batch_size == self.size:
-            indices = np.arange(self.size)
+            indices: npt.NDArray[np.intp] = np.arange(self.size, dtype=np.intp)
             self._rng.shuffle(indices)
         else:
             indices = self._rng.choice(self.size, size=actual_batch_size, replace=False)
