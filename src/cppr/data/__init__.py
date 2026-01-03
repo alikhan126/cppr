@@ -29,6 +29,16 @@ from cppr.data.splitter import (
     create_temporal_splits,
     verify_project_diversity,
 )
+from cppr.data.temporal import (
+    TemporalStreamDataset,
+    TemporalTask,
+    create_temporal_dataloader,
+    create_temporal_dataloaders_for_task,
+    get_temporal_tasks,
+    load_temporal_tasks,
+    save_temporal_tasks,
+    validate_no_temporal_leakage,
+)
 
 __all__ = [
     # Data models
@@ -60,4 +70,13 @@ __all__ = [
     "collate_sparse_to_dense",
     "create_dataloaders",
     "validate_datasets",
+    # Temporal Streaming (CPPR-19, CPPR-30)
+    "TemporalTask",
+    "TemporalStreamDataset",
+    "get_temporal_tasks",
+    "save_temporal_tasks",
+    "load_temporal_tasks",
+    "create_temporal_dataloader",
+    "create_temporal_dataloaders_for_task",
+    "validate_no_temporal_leakage",
 ]

@@ -6,11 +6,45 @@ including trainers with W&B integration and evaluation metrics.
 Components:
     - StaticBERTTrainer: Trainer for the static BERT baseline (CPPR-18)
     - compute_metrics: Compute classification metrics (F1, confusion matrix)
+    - TemporalAccuracyMatrix: Track temporal accuracy for continual learning (CPPR-19)
+    - compute_backward_transfer: BWT metric for catastrophic forgetting
 """
 
 from __future__ import annotations
 
+from cppr.training.continual_metrics import (
+    TemporalAccuracyMatrix,
+    compute_average_accuracy,
+    compute_average_forgetting,
+    compute_backward_transfer,
+    compute_forgetting_rate,
+    compute_forward_transfer,
+)
 from cppr.training.metrics import compute_metrics, compute_per_class_f1
 from cppr.training.trainer import StaticBERTTrainer
+from cppr.training.visualization import (
+    create_all_visualizations,
+    plot_bwt_over_time,
+    plot_forgetting_curves,
+    plot_forgetting_heatmap,
+    plot_per_year_forgetting,
+)
 
-__all__ = ["StaticBERTTrainer", "compute_metrics", "compute_per_class_f1"]
+__all__ = [
+    "StaticBERTTrainer",
+    "compute_metrics",
+    "compute_per_class_f1",
+    # Continual Learning Metrics (CPPR-19, CPPR-29)
+    "TemporalAccuracyMatrix",
+    "compute_backward_transfer",
+    "compute_forward_transfer",
+    "compute_forgetting_rate",
+    "compute_average_forgetting",
+    "compute_average_accuracy",
+    # Visualization (CPPR-19)
+    "plot_forgetting_curves",
+    "plot_bwt_over_time",
+    "plot_forgetting_heatmap",
+    "plot_per_year_forgetting",
+    "create_all_visualizations",
+]
