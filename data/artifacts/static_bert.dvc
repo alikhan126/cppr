@@ -1,0 +1,6 @@
+outs:
+- md5: 3da9a9864cc713087a6fa735a725a378.dir
+  size: 417464
+  nfiles: 3
+  hash: md5
+  path: static_bert

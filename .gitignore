@@ -156,7 +156,12 @@ data/features/*
 data/snapshots/*
 !data/snapshots/.gitkeep
 !data/snapshots/*.dvc
-models/
+# Model checkpoints (tracked by DVC)
+/models/**
+!/models/
+!/models/**/
+!/models/**/*.dvc
+!/models/**/.gitignore
 outputs/
 logs/
 *.parquet
@@ -187,9 +192,15 @@ mlruns/
 *.tar
 *.gz
 
-# Checkpoints
-checkpoints/
+# Checkpoints (binary files tracked by DVC)
+**/checkpoints/**
+!**/checkpoints/
+!**/checkpoints/**/*.dvc
+!**/checkpoints/**/.gitignore
 *.pt
 *.pth
 *.ckpt
+!*.pt.dvc
+!*.pth.dvc
+!*.ckpt.dvc
 data/test/
