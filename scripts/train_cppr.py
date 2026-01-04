@@ -212,6 +212,12 @@ def parse_args() -> argparse.Namespace:
         default="jaccard",
         help="Similarity metric for code proximity",
     )
+    parser.add_argument(
+        "--age-bias",
+        type=float,
+        default=1.0,
+        help="Age-weighted eviction exponent (0=uniform, 1=linear, 2=quadratic protection)",
+    )
 
     # Output paths
     parser.add_argument(
@@ -597,16 +603,19 @@ def main() -> int:
 
     criterion = nn.CrossEntropyLoss(weight=class_weights)
 
-    # Initialize CPPR buffer
+    # Initialize CPPR buffer with age-weighted eviction (CPPR-29)
     buffer = CPPRBuffer(
         capacity=args.buffer_size,
         feature_dim=384,
         beta=args.beta,
         temperature=args.temperature,
         similarity_metric=args.similarity_metric,
+        age_bias=args.age_bias,
         device="cpu",
     )
-    logger.info(f"CPPR buffer: capacity={args.buffer_size}, beta={args.beta}")
+    logger.info(
+        f"CPPR buffer: capacity={args.buffer_size}, beta={args.beta}, age_bias={args.age_bias}"
+    )
 
     class_names = [LABEL_VOCAB_INV[i] for i in range(12)]
 
@@ -621,7 +630,7 @@ def main() -> int:
             timestamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
             run_name = (
                 args.wandb_run_name
-                or f"cppr-beta{args.beta}-{timestamp}"
+                or f"cppr-beta{args.beta}-agebias{args.age_bias}-{timestamp}"
             )
 
             wandb_run = wandb.init(
@@ -641,13 +650,14 @@ def main() -> int:
                     "beta": args.beta,
                     "temperature": args.temperature,
                     "similarity_metric": args.similarity_metric,
+                    "age_bias": args.age_bias,
                     "start_year": args.start_year,
                     "end_year": end_year,
                     "n_tasks": len(tasks),
                     "seed": args.seed,
                     "device": str(device),
                 },
-                tags=["cppr", "continual-learning", "seoss12"],
+                tags=["cppr", "continual-learning", "seoss12", "age-weighted"],
             )
             logger.info(f"W&B initialized: {wandb.run.url if wandb.run else 'N/A'}")
 
@@ -920,6 +930,7 @@ def main() -> int:
             "beta": args.beta,
             "temperature": args.temperature,
             "similarity_metric": args.similarity_metric,
+            "age_bias": args.age_bias,
         },
         "temporal_range": {
             "start_year": tasks[0].year,

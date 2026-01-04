@@ -537,6 +537,78 @@ class TestTemporalLeakageValidation:
 # =============================================================================
 
 
+class TestEdgeCases:
+    """Edge case tests for continual metrics (CPPR-28)."""
+
+    def test_empty_accuracy_matrix_bwt(self) -> None:
+        """BWT returns 0 for empty accuracy matrix."""
+        accuracy: dict[tuple[int, int], float] = {}
+        bwt = compute_backward_transfer(accuracy, current_year=2005, first_year=2001)
+        assert bwt == 0.0
+
+    def test_empty_accuracy_matrix_fwt(self) -> None:
+        """FWT returns 0 for empty accuracy matrix."""
+        accuracy: dict[tuple[int, int], float] = {}
+        fwt = compute_forward_transfer(accuracy, current_year=2005, last_year=2017)
+        assert fwt == 0.0
+
+    def test_empty_accuracy_matrix_forgetting(self) -> None:
+        """Forgetting returns 0 for empty accuracy matrix."""
+        accuracy: dict[tuple[int, int], float] = {}
+        forg = compute_forgetting_rate(accuracy, test_year=2001, current_year=2005)
+        assert forg == 0.0
+
+    def test_empty_accuracy_matrix_avg_accuracy(self) -> None:
+        """Average accuracy returns 0 for empty matrix."""
+        accuracy: dict[tuple[int, int], float] = {}
+        avg = compute_average_accuracy(accuracy, current_year=2005, first_year=2001)
+        assert avg == 0.0
+
+    def test_matrix_with_all_missing_current_year(self) -> None:
+        """BWT handles missing current year measurements gracefully."""
+        accuracy = {
+            (2001, 2001): 0.75,
+            (2002, 2002): 0.72,
+            # Missing (2003, 2001) and (2003, 2002)
+        }
+        bwt = compute_backward_transfer(accuracy, current_year=2003, first_year=2001)
+        assert bwt == 0.0  # No valid pairs
+
+    def test_forgetting_with_improvement(self) -> None:
+        """Forgetting is 0 when current accuracy exceeds baseline."""
+        accuracy = {
+            (2001, 2001): 0.60,
+            (2002, 2001): 0.80,  # Improved, not forgotten
+        }
+        forg = compute_forgetting_rate(accuracy, test_year=2001, current_year=2002)
+        assert forg == 0.0  # Clamped to 0
+
+    def test_temporal_matrix_empty_summary(self) -> None:
+        """Empty matrix returns minimal summary."""
+        matrix = TemporalAccuracyMatrix()
+        summary = matrix.get_summary()
+        assert summary["n_measurements"] == 0
+
+    def test_per_year_forgetting_empty(self) -> None:
+        """Per-year forgetting returns empty dict for first year."""
+        matrix = TemporalAccuracyMatrix(first_year=2001, last_year=2017)
+        matrix.record(2001, 2001, 0.75)
+        per_year = matrix.get_per_year_forgetting(current_year=2001)
+        assert per_year == {}
+
+    def test_bwt_first_year_is_current(self) -> None:
+        """BWT is 0 when first_year equals current_year."""
+        accuracy = {(2001, 2001): 0.75}
+        bwt = compute_backward_transfer(accuracy, current_year=2001, first_year=2001)
+        assert bwt == 0.0
+
+    def test_fwt_last_year_before_current(self) -> None:
+        """FWT is 0 when last_year < current_year."""
+        accuracy = {(2020, 2020): 0.75}
+        fwt = compute_forward_transfer(accuracy, current_year=2020, last_year=2017)
+        assert fwt == 0.0
+
+
 class TestContinualLearningIntegration:
     """Integration tests for the full continual learning pipeline."""
 

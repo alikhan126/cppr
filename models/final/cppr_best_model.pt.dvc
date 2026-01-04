@@ -1,0 +1,5 @@
+outs:
+- md5: d5ae358f1bacfcdfb1475c9d5af03712
+  size: 8329021
+  hash: md5
+  path: cppr_best_model.pt

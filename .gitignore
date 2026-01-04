@@ -203,6 +203,10 @@ mlruns/
 !*.pt.dvc
 !*.pth.dvc
 !*.ckpt.dvc
+# Allow final model to be tracked in git
+!models/final/cppr_best_model.pt
 data/test/
 # Large artifact files (can be regenerated)
 data/artifacts/*/temporal_tasks*.json
+# Large task definition files (reproducible from splitter)
+**/temporal_tasks.json
