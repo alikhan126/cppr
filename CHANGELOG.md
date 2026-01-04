@@ -7,7 +7,58 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added
+### Added - EPIC 7 & 8 (January 2026)
+- **CPPR-33**: Thesis document (LaTeX and Markdown)
+  - Full academic thesis with 11 sections
+  - `docs/thesis/cppr_thesis.tex` (495 lines)
+  - `docs/CPPR_THESIS_REPORT.md` (558 lines)
+  - Citations for all major continual learning methods
+
+- **CPPR-34**: Publication-quality figures
+  - `fig1_main_comparison.pdf` - CPPR vs baselines bar chart
+  - `fig2_temporal_progression.pdf` - 17-year accuracy trend
+  - `fig3_beta_sweep.pdf` - Hyperparameter sensitivity
+  - `fig4_buffer_size.pdf` - Buffer size ablation
+  - `fig5_accuracy_heatmap.pdf` - Task retention matrix
+  - `fig6_confidence_intervals.pdf` - Statistical validation
+  - `scripts/generate_thesis_figures.py` - Figure generation script
+
+- **CPPR-35**: Defense preparation
+  - `docs/defense/cppr_defense_slides.md` - 30-slide outline
+  - Updated README with final results
+
+- **CPPR-36**: Repository documentation
+  - `docs/DATASET_CARD.md` - SEOSS-12 dataset card
+  - `docs/API.md` - Key component documentation
+
+### Added - EPIC 6 (January 2026)
+- **CPPR-29**: Age-weighted buffer eviction
+  - Fix for catastrophic forgetting of early years
+  - `age_bias` parameter (default 1.0)
+
+- **CPPR-30**: Multi-seed experiments (n=5)
+  - `scripts/run_multi_seed.py`
+  - `data/artifacts/multi_seed/multi_seed_results.json`
+
+- **CPPR-31**: Statistical significance testing
+  - `scripts/compute_significance.py`
+  - Paired t-tests, 95% confidence intervals
+  - Cohen's d effect size calculations
+
+- **CPPR-32**: Hyperparameter ablation studies
+  - Beta sweep: β ∈ {0.2, 0.3, 0.5, 0.7}
+  - Buffer size ablation: K ∈ {2500, 5000, 10000}
+  - Similarity metric comparison: Jaccard, Cosine, Temporal-only
+  - `scripts/sweep_beta.py`, `scripts/sweep_buffer_size.py`
+  - `scripts/consolidate_ablations.py`, `scripts/per_project_analysis.py`
+
+- **CPPR-28**: EPIC-6 validation reports
+  - `docs/EPIC6_STATISTICAL_VALIDATION_REPORT.md`
+  - `docs/EPIC6_IMPLEMENTATION_SUMMARY.md`
+  - `reports/ablation_analysis.md`
+  - `reports/per_project_analysis.md`
+
+### Added - EPIC 1-5 (December 2025)
 - **CPPR-1**: Project scaffolding and structure
   - PEP 621 compliant `pyproject.toml` with PyPA src-layout
   - Hatchling build backend configuration

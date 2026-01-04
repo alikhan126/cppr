@@ -48,6 +48,11 @@
     stringstyle=\color{red},
 }
 
+% Graphics path - set relative to project root when compiling from root
+% To compile from docs/thesis/: pdflatex cppr_thesis.tex
+% To compile from project root: pdflatex -output-directory=docs/thesis docs/thesis/cppr_thesis.tex
+\graphicspath{{../../reports/figures/thesis/}{reports/figures/thesis/}}
+
 % Title
 \title{%
     \textbf{Continual Learning for Temporal Project Classification:}\\
@@ -75,7 +80,7 @@
 
 % Abstract
 \begin{abstract}
-This thesis presents a novel continual learning approach for temporal project classification that leverages code-proximity signals to improve model retention and mitigate catastrophic forgetting. We introduce \textbf{Code-Proximity Prioritized Replay (CPPR)}, a replay-based continual learning method that intelligently prioritizes buffer samples based on semantic similarity in code feature space. Evaluated on a 17-year temporal dataset (2001-2017) of 68,015 samples across sequential learning tasks, CPPR achieves \textbf{84.85\% average accuracy} with \textbf{4.56\% forgetting} and \textbf{-0.0202 backward transfer}, substantially outperforming random replay baselines (\textbf{80.26\% accuracy}, \textbf{9.39\% forgetting}, \textbf{-0.062 BWT}). Our work demonstrates that domain-specific similarity metrics—particularly Jaccard similarity over code token sets—enable more effective continual learning in evolving temporal distributions.
+This thesis presents a novel continual learning approach for temporal project classification that leverages code-proximity signals to improve model retention and mitigate catastrophic forgetting. We introduce \textbf{Code-Proximity Prioritized Replay (CPPR)}, a replay-based continual learning method that intelligently prioritizes buffer samples based on semantic similarity in code feature space. Evaluated on a 17-year temporal dataset (2001-2017) of 112,408 samples across sequential learning tasks, CPPR achieves \textbf{84.85\% average accuracy} with \textbf{4.56\% forgetting} and \textbf{-0.0202 backward transfer}, substantially outperforming random replay baselines (\textbf{80.26\% accuracy}, \textbf{9.39\% forgetting}, \textbf{-0.062 BWT}). Our work demonstrates that domain-specific similarity metrics—particularly Jaccard similarity over code token sets—enable more effective continual learning in evolving temporal distributions.
 
 \vspace{1em}
 \noindent\textbf{Keywords:} Continual Learning, Catastrophic Forgetting, Replay Buffer, Code Similarity, Temporal Classification
@@ -106,7 +111,7 @@ Traditional supervised learning assumes a static distribution of data. However, 
     \item \textbf{Leverage temporal patterns} when data arrives sequentially
 \end{enumerate}
 
-The challenge of catastrophic forgetting—where learning new information causes dramatic loss of previously learned knowledge—remains a fundamental problem in continual learning.
+The challenge of catastrophic forgetting—where learning new information causes dramatic loss of previously learned knowledge—remains a fundamental problem in continual learning~\cite{french1999catastrophic}.
 
 \subsection{Research Questions}
 
@@ -169,7 +174,7 @@ where $\text{Acc}(i, j)$ is accuracy on task $i$ after training on task $j$.
 
 \subsection{Replay-Based Approaches}
 
-Experience replay—maintaining a buffer of past samples and replaying them during new task training—is among the most practical continual learning strategies. Key variants include:
+Experience replay—maintaining a buffer of past samples and replaying them during new task training—is among the most practical continual learning strategies~\cite{chaudhry2019tiny}. Key variants include:
 
 \begin{table}[h]
 \centering
@@ -188,6 +193,18 @@ Similarity-Aware & Weight by semantic similarity & Requires domain knowledge \\
 \end{table}
 
 Our work builds on the similarity-aware paradigm, but uses \textbf{code-proximity signals} (token-level semantic similarity) rather than learned embeddings alone.
+
+\subsection{Regularization-Based Approaches}
+
+Regularization methods constrain weight updates to protect previously learned knowledge. Elastic Weight Consolidation (EWC)~\cite{kirkpatrick2017overcoming} identifies important weights via the Fisher Information Matrix and penalizes changes to them. While EWC avoids storing samples (unlike replay), it often underperforms in complex multi-task scenarios due to cumulative regularization conflicts.
+
+\subsection{Progressive and Hybrid Methods}
+
+Progressive Neural Networks~\cite{rusu2016progressive} allocate new capacity for each task, eliminating forgetting but scaling poorly. Gradient Episodic Memory (GEM)~\cite{lopez2017gradient} constrains gradients to avoid conflicting with past task objectives. iCaRL~\cite{rebuffi2017icarl} combines classification learning with exemplar management. Dark Experience Replay (DER++)~\cite{buzzega2020dark} stores past model logits for knowledge distillation. GDumb~\cite{prabhu2020gdumb} simply trains on buffer samples at test time, questioning the need for complex algorithms.
+
+\subsection{Code-Related Machine Learning}
+
+Recent advances in machine learning for source code include CodeBERT~\cite{feng2020codebert} for code understanding and retrieval tasks. The ``big code'' survey by Allamanis et al.~\cite{allamanis2018survey} provides a comprehensive overview of learning from source code. Our work extends these ideas to continual learning scenarios where code evolves temporally.
 
 %==============================================================================
 \section{Methodology}
