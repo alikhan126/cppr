@@ -1,0 +1,59 @@
+{
+  "comparison": {
+    "accuracy": {
+      "cppr": 0.8168367650647765,
+      "replay": 0.8023909934440038,
+      "delta": 0.014445771620772763,
+      "pct_change": 1.8003406990859856,
+      "improved": true
+    },
+    "bwt": {
+      "cppr": -0.057042532044045025,
+      "replay": -0.0720721240640082,
+      "delta": 0.015029592019963178,
+      "pct_change": 20.85354388420022,
+      "improved": true
+    },
+    "fwt": {
+      "cppr": 0.0,
+      "replay": 0.0,
+      "delta": 0.0,
+      "pct_change": 0.0,
+      "improved": false
+    },
+    "forgetting": {
+      "cppr": 0.0829825452110177,
+      "replay": 0.09827606890124924,
+      "delta": -0.015293523690231542,
+      "pct_change": -15.561798371889434,
+      "improved": true
+    }
+  },
+  "cppr_config": {
+    "hidden_dim": 256,
+    "dropout": 0.3,
+    "learning_rate": 0.001,
+    "batch_size": 32,
+    "epochs_per_year": 5,
+    "weight_decay": 0.0001,
+    "grad_clip": 1.0,
+    "buffer_size": 5000,
+    "replay_ratio": 0.5,
+    "beta": 0.3,
+    "temperature": 1.0,
+    "similarity_metric": "jaccard"
+  },
+  "replay_config": {
+    "buffer_size": 5000,
+    "replay_ratio": 0.5,
+    "epochs_per_year": 5
+  },
+  "cppr_temporal_range": {
+    "start_year": 2001,
+    "end_year": 2017,
+    "n_tasks": 17
+  },
+  "replay_temporal_range": {},
+  "overall_improvement": true,
+  "recommendation": "CPPR shows improvement over Random Replay. Proceed to ablation studies."
+}

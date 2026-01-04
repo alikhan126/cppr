@@ -189,7 +189,7 @@ def main(feature_dir: str, splits_dir: str, quick: bool = False) -> int:
     overlap_val_test = len(val_set & test_set)
 
     no_overlap = overlap_train_val == 0 and overlap_train_test == 0 and overlap_val_test == 0
-    print_check(no_overlap, f"No overlapping indices between splits")
+    print_check(no_overlap, "No overlapping indices between splits")
     if not no_overlap:
         print(f"  Overlaps: train-val={overlap_train_val}, train-test={overlap_train_test}, val-test={overlap_val_test}")
         all_passed = False
@@ -197,7 +197,7 @@ def main(feature_dir: str, splits_dir: str, quick: bool = False) -> int:
     # Check valid range
     all_indices = np.concatenate([train_idx, val_idx, test_idx])
     valid_range = all_indices.min() >= 0 and all_indices.max() < 112408
-    print_check(valid_range, f"All indices in valid range [0, 112407]")
+    print_check(valid_range, "All indices in valid range [0, 112407]")
     if not valid_range:
         all_passed = False
 
@@ -284,7 +284,7 @@ def main(feature_dir: str, splits_dir: str, quick: bool = False) -> int:
                 elif hasattr(code_data, 'shape'):
                     print(f"    code: {code_data.shape} sparse")
                 else:
-                    print(f"    code: sparse batch")
+                    print("    code: sparse batch")
             if has_temporal:
                 print(f"    temporal: {batch['temporal'].shape}")
             if has_issue_type:
@@ -303,7 +303,8 @@ def main(feature_dir: str, splits_dir: str, quick: bool = False) -> int:
 
     try:
         import torch
-        from cppr.utils import load_class_weights, get_weighted_loss
+
+        from cppr.utils import get_weighted_loss, load_class_weights
 
         # Determine device
         if torch.cuda.is_available():

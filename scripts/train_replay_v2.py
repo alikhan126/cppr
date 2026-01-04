@@ -138,9 +138,9 @@ def create_replay_update_fn(
         criterion: nn.Module,
         device: torch.device,
         year: int,
-        task_idx: int,
+        _task_idx: int,
         grad_clip: float | None = 1.0,
-        **kwargs: Any,
+        **_kwargs: Any,
     ) -> dict[str, float]:
         """Update with experience replay."""
         model.train()
