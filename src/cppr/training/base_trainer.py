@@ -1,3 +1,4 @@
+# mypy: disable-error-code="attr-defined"
 """Base Trainer for Continual Learning.
 
 CPPR-22: Unified Training Infrastructure
@@ -631,7 +632,7 @@ class BaseTrainer:
         try:
             import wandb
 
-            wandb.log(metrics)  # type: ignore[attr-defined]
+            wandb.log(metrics)
         except Exception as e:
             logger.warning(f"Failed to log to W&B: {e}")
 

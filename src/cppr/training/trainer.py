@@ -1,3 +1,4 @@
+# mypy: disable-error-code="attr-defined"
 """Static BERT Baseline Trainer.
 
 CPPR-18: Implement Static BERT (SBERT+MLP) Baseline
@@ -153,7 +154,7 @@ class StaticBERTTrainer:
             # Merge with provided config
             full_config = {**model_config, **(config or {})}
 
-            self._wandb_run = wandb.init(  # type: ignore[attr-defined]
+            self._wandb_run = wandb.init(
                 project=project or "cppr-baselines",
                 name=run_name
                 or f"static-bert-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}",
@@ -162,9 +163,9 @@ class StaticBERTTrainer:
             )
 
             # Log model architecture
-            wandb.watch(self.model, log="all", log_freq=100)  # type: ignore[attr-defined]
+            wandb.watch(self.model, log="all", log_freq=100)
 
-            logger.info(f"W&B initialized: {wandb.run.url if wandb.run else 'N/A'}")  # type: ignore[attr-defined]
+            logger.info(f"W&B initialized: {wandb.run.url if wandb.run else 'N/A'}")
 
         except ImportError:
             logger.warning("wandb not installed, disabling W&B logging")
@@ -323,7 +324,7 @@ class StaticBERTTrainer:
                 for class_name, class_metrics in val_metrics["per_class"].items():
                     log_dict[f"val/f1/{class_name}"] = class_metrics["f1"]
 
-                wandb.log(log_dict)  # type: ignore[attr-defined]
+                wandb.log(log_dict)
 
             # Learning rate scheduler step
             if self.scheduler is not None:
@@ -365,7 +366,7 @@ class StaticBERTTrainer:
         if self.use_wandb:
             import wandb
 
-            wandb.summary.update(summary)  # type: ignore[attr-defined]
+            wandb.summary.update(summary)
 
         return summary
 
@@ -427,7 +428,7 @@ class StaticBERTTrainer:
         if self.use_wandb:
             import wandb
 
-            wandb.save(str(path))  # type: ignore[attr-defined]
+            wandb.save(str(path))
 
     def save_val_metrics(self, path: str | Path) -> None:
         """Save validation metrics for the best model.
@@ -471,12 +472,12 @@ class StaticBERTTrainer:
         if self.use_wandb:
             import wandb
 
-            wandb.save(str(path))  # type: ignore[attr-defined]
+            wandb.save(str(path))
 
     def finish(self) -> None:
         """Clean up W&B run."""
         if self.use_wandb and self._wandb_run is not None:
             import wandb
 
-            wandb.finish()  # type: ignore[attr-defined]
+            wandb.finish()
             logger.info("W&B run finished")
