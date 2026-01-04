@@ -10,6 +10,7 @@ Components:
     - TemporalAccuracyMatrix: Track temporal accuracy for continual learning (CPPR-19)
     - compute_backward_transfer: BWT metric for catastrophic forgetting
     - ReplayBuffer: Experience replay buffer with reservoir sampling (CPPR-20)
+    - CPPRBuffer: CPPR replay buffer with code-proximity sampling (CPPR-25)
     - EWCState: Elastic Weight Consolidation state container (CPPR-21)
     - compute_fisher: Compute diagonal Fisher Information Matrix (CPPR-21)
     - ewc_penalty: Compute EWC regularization penalty (CPPR-21)
@@ -24,6 +25,12 @@ from cppr.training.base_trainer import (
     create_trainer,
     default_update_fn,
 )
+from cppr.training.code_proximity import (
+    CodeFeatureManager,
+    compute_batch_similarity,
+    compute_sampling_weights,
+    jaccard_similarity,
+)
 from cppr.training.continual_metrics import (
     TemporalAccuracyMatrix,
     compute_average_accuracy,
@@ -31,6 +38,11 @@ from cppr.training.continual_metrics import (
     compute_backward_transfer,
     compute_forgetting_rate,
     compute_forward_transfer,
+)
+from cppr.training.cppr_buffer import (
+    CPPRBuffer,
+    CPPRSamplingStats,
+    create_cppr_mixed_batch,
 )
 from cppr.training.ewc import (
     EWCState,
@@ -81,6 +93,15 @@ __all__ = [
     "ReplayBuffer",
     "BufferStatistics",
     "create_mixed_batch",
+    # CPPR Buffer (CPPR-25)
+    "CPPRBuffer",
+    "CPPRSamplingStats",
+    "create_cppr_mixed_batch",
+    # Code Proximity (CPPR-23/24)
+    "CodeFeatureManager",
+    "compute_batch_similarity",
+    "compute_sampling_weights",
+    "jaccard_similarity",
     # Elastic Weight Consolidation (CPPR-21)
     "EWCState",
     "FisherAnalysis",
