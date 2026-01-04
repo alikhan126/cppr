@@ -4,6 +4,7 @@ This module provides training utilities for the CPPR project,
 including trainers with W&B integration and evaluation metrics.
 
 Components:
+    - BaseTrainer: Lightweight trainer for continual learning (CPPR-22)
     - StaticBERTTrainer: Trainer for the static BERT baseline (CPPR-18)
     - compute_metrics: Compute classification metrics (F1, confusion matrix)
     - TemporalAccuracyMatrix: Track temporal accuracy for continual learning (CPPR-19)
@@ -16,6 +17,13 @@ Components:
 
 from __future__ import annotations
 
+from cppr.training.base_trainer import (
+    BaseTrainer,
+    TrainingConfig,
+    TrainingResults,
+    create_trainer,
+    default_update_fn,
+)
 from cppr.training.continual_metrics import (
     TemporalAccuracyMatrix,
     compute_average_accuracy,
@@ -52,6 +60,13 @@ from cppr.training.visualization import (
 )
 
 __all__ = [
+    # Base Trainer (CPPR-22)
+    "BaseTrainer",
+    "TrainingConfig",
+    "TrainingResults",
+    "create_trainer",
+    "default_update_fn",
+    # Static BERT Trainer (CPPR-18)
     "StaticBERTTrainer",
     "compute_metrics",
     "compute_per_class_f1",

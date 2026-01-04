@@ -1,0 +1,45 @@
+{
+  "method": "random_replay_v2",
+  "timestamp": "2026-01-03T20:08:23.538810+00:00",
+  "config": {
+    "buffer_size": 5000,
+    "replay_ratio": 0.5,
+    "epochs_per_year": 5
+  },
+  "summary": {
+    "n_measurements": 153,
+    "train_year_range": [
+      2001,
+      2017
+    ],
+    "test_year_range": [
+      2001,
+      2017
+    ],
+    "final_bwt": -0.0720721240640082,
+    "final_forgetting": 0.09827606890124924,
+    "final_avg_accuracy": 0.8023909934440038,
+    "min_bwt": -0.10430359638232262,
+    "max_forgetting": 0.13738049753943832,
+    "final_fwt": 0.0
+  },
+  "fwt_history": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "buffer_final_size": 5000
+}

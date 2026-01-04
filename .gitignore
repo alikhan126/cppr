@@ -204,3 +204,5 @@ mlruns/
 !*.pth.dvc
 !*.ckpt.dvc
 data/test/
+# Large artifact files (can be regenerated)
+data/artifacts/*/temporal_tasks*.json

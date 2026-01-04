@@ -1,3 +1,4 @@
+# mypy: disable-error-code="attr-defined"
 """Static BERT Baseline Trainer.
 
 CPPR-18: Implement Static BERT (SBERT+MLP) Baseline
