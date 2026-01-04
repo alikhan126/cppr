@@ -1,0 +1,29 @@
+{
+  "sweep_date": "2026-01-04T06:55:28.783331+00:00",
+  "variants": [
+    "jaccard",
+    "cosine",
+    "temporal_only"
+  ],
+  "results": {
+    "jaccard": {
+      "accuracy": 0.84854393945018,
+      "bwt": -0.02019788243670579,
+      "forgetting": 0.04556113432001499
+    },
+    "cosine": {
+      "accuracy": 0.8482580292357333,
+      "bwt": -0.020264801142269216,
+      "forgetting": 0.0459404078015091
+    },
+    "temporal_only": {
+      "accuracy": 0.8402130325025092,
+      "bwt": -0.02939154658300771,
+      "forgetting": 0.053440507631214704
+    }
+  },
+  "code_signal_contribution": {
+    "accuracy_delta": 0.008330906947670802,
+    "percent_improvement": 0.9915231763137312
+  }
+}

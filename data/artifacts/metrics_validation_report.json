@@ -1,0 +1,78 @@
+{
+  "formula_validation": {
+    "passed": true,
+    "errors": []
+  },
+  "method_validations": [
+    {
+      "method": "cppr",
+      "n_measurements": 153,
+      "year_range": [
+        2001,
+        2017
+      ],
+      "checks": {
+        "bwt": {
+          "passed": true,
+          "errors": []
+        },
+        "forgetting": {
+          "passed": true,
+          "errors": []
+        },
+        "avg_accuracy": {
+          "passed": true,
+          "errors": []
+        }
+      },
+      "status": "passed"
+    },
+    {
+      "method": "random_replay",
+      "n_measurements": 6,
+      "year_range": [
+        2001,
+        2003
+      ],
+      "checks": {
+        "bwt": {
+          "passed": true,
+          "errors": []
+        },
+        "forgetting": {
+          "passed": true,
+          "errors": []
+        },
+        "avg_accuracy": {
+          "passed": true,
+          "errors": []
+        }
+      },
+      "status": "passed"
+    },
+    {
+      "method": "naive_online",
+      "n_measurements": 153,
+      "year_range": [
+        2001,
+        2017
+      ],
+      "checks": {
+        "bwt": {
+          "passed": true,
+          "errors": []
+        },
+        "forgetting": {
+          "passed": true,
+          "errors": []
+        },
+        "avg_accuracy": {
+          "passed": true,
+          "errors": []
+        }
+      },
+      "status": "passed"
+    }
+  ],
+  "overall_passed": true
+}

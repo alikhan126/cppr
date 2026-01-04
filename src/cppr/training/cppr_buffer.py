@@ -112,6 +112,7 @@ class CPPRBuffer:
         beta: float = 0.3,
         temperature: float = 1.0,
         similarity_metric: str = "jaccard",
+        age_bias: float = 1.0,
         device: str | torch.device = "cpu",
     ) -> None:
         """Initialize the CPPR buffer.
@@ -122,6 +123,10 @@ class CPPRBuffer:
             beta: Code proximity weight in [0, 1].
             temperature: Softmax temperature for weight sharpness.
             similarity_metric: "jaccard" or "cosine".
+            age_bias: Exponent for age-weighted eviction (CPPR-29).
+                0 = uniform eviction (original behavior).
+                1 = linear age weighting (recommended).
+                2 = quadratic protection for older samples.
             device: Device for tensor storage.
         """
         self.capacity = capacity
@@ -129,6 +134,7 @@ class CPPRBuffer:
         self.beta = beta
         self.temperature = temperature
         self.similarity_metric = similarity_metric
+        self.age_bias = age_bias
         self.device = torch.device(device)
 
         # Core storage (pre-allocate for efficiency)
@@ -154,7 +160,7 @@ class CPPRBuffer:
 
         logger.info(
             f"Initialized CPPRBuffer: capacity={capacity}, beta={beta}, "
-            f"temperature={temperature}, metric={similarity_metric}"
+            f"temperature={temperature}, metric={similarity_metric}, age_bias={age_bias}"
         )
 
     def add(
@@ -165,9 +171,13 @@ class CPPRBuffer:
         project: str | None = None,
         timestamp: int | None = None,
     ) -> bool:
-        """Add an example to the buffer using reservoir sampling.
+        """Add an example to the buffer with age-weighted eviction.
 
-        Uses Algorithm R (Vitter, 1985) for unbiased insertion.
+        CPPR-29: Uses age-weighted eviction when buffer is full.
+        Newer samples are more likely to be evicted, protecting older samples
+        from catastrophic forgetting.
+
+        When age_bias=0, falls back to uniform random eviction (Algorithm R).
 
         Args:
             text: Text embedding tensor of shape (feature_dim,).
@@ -188,7 +198,6 @@ class CPPRBuffer:
         if code_set is None:
             code_set = set()
 
-        # Reservoir sampling: Algorithm R
         if self.size < self.capacity:
             # Buffer not full: add directly
             idx = self.size
@@ -200,16 +209,49 @@ class CPPRBuffer:
             self.size += 1
             return True
         else:
-            # Buffer full: replace with probability capacity/total_seen
-            j = self._rng.randint(0, self.total_seen)
-            if j < self.capacity:
-                self._text[j] = text
-                self._labels[j] = label
-                self._code_sets[j] = code_set
-                self._projects[j] = project
-                self._timestamps[j] = timestamp
-                return True
-            return False
+            # Buffer full: decide whether to add using reservoir probability
+            # Accept with probability capacity/total_seen (same as Algorithm R)
+            accept_prob = self.capacity / self.total_seen
+            if self._rng.random() > accept_prob:
+                return False  # Reject this sample
+
+            # Sample was accepted - now choose which buffer item to evict
+            if self.age_bias == 0.0 or timestamp is None:
+                # Uniform eviction (original Algorithm R behavior)
+                victim_idx = self._rng.randint(0, self.capacity)
+            else:
+                # Age-weighted eviction: newer samples more likely to be evicted
+                # Compute ages relative to current timestamp
+                ages = np.array(
+                    [
+                        (timestamp - ts) if ts is not None else 0
+                        for ts in self._timestamps[: self.size]
+                    ],
+                    dtype=np.float64,
+                )
+
+                # Clamp negative ages (edge case where timestamps are out of order)
+                ages = np.maximum(ages, 0)
+
+                # Eviction weight: inversely proportional to age
+                # weight[i] = 1 / (age[i] + 1)^age_bias
+                # Newer samples (low age) get higher eviction probability
+                # Older samples (high age) are protected
+                eviction_weights = 1.0 / (ages + 1) ** self.age_bias
+
+                # Normalize to probability distribution
+                eviction_weights = eviction_weights / eviction_weights.sum()
+
+                # Choose victim weighted by recency
+                victim_idx = self._rng.choice(self.size, p=eviction_weights)
+
+            # Replace victim with new sample
+            self._text[victim_idx] = text
+            self._labels[victim_idx] = label
+            self._code_sets[victim_idx] = code_set
+            self._projects[victim_idx] = project
+            self._timestamps[victim_idx] = timestamp
+            return True
 
     def sample_uniform(self, batch_size: int) -> dict[str, Any]:
         """Sample uniformly (same as Random Replay).
@@ -401,6 +443,7 @@ class CPPRBuffer:
             "beta": self.beta,
             "temperature": self.temperature,
             "similarity_metric": self.similarity_metric,
+            "age_bias": self.age_bias,
             "size": self.size,
             "total_seen": self.total_seen,
             "text": self._text[: self.size].clone(),
@@ -418,6 +461,7 @@ class CPPRBuffer:
         self.beta = state.get("beta", 0.3)
         self.temperature = state.get("temperature", 1.0)
         self.similarity_metric = state.get("similarity_metric", "jaccard")
+        self.age_bias = state.get("age_bias", 1.0)
         self.size = state["size"]
         self.total_seen = state["total_seen"]
 
@@ -441,7 +485,7 @@ class CPPRBuffer:
 
         logger.info(
             f"Loaded CPPRBuffer state: size={self.size}, "
-            f"total_seen={self.total_seen}, beta={self.beta}"
+            f"total_seen={self.total_seen}, beta={self.beta}, age_bias={self.age_bias}"
         )
 
     def clear(self) -> None:
@@ -463,7 +507,7 @@ class CPPRBuffer:
         """Return string representation."""
         return (
             f"CPPRBuffer(capacity={self.capacity}, size={self.size}, "
-            f"beta={self.beta}, temperature={self.temperature})"
+            f"beta={self.beta}, temperature={self.temperature}, age_bias={self.age_bias})"
         )
 
 

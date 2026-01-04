@@ -206,3 +206,5 @@ mlruns/
 data/test/
 # Large artifact files (can be regenerated)
 data/artifacts/*/temporal_tasks*.json
+# Large task definition files (reproducible from splitter)
+**/temporal_tasks.json

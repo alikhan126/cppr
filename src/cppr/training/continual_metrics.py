@@ -470,6 +470,98 @@ class TemporalAccuracyMatrix:
 
 
 # =============================================================================
+# Per-Project Metrics (CPPR-28)
+# =============================================================================
+
+
+def compute_per_project_accuracy(
+    y_true: np.ndarray,
+    y_pred: np.ndarray,
+    project_names: list[str],
+) -> dict[str, dict[str, float]]:
+    """Compute per-project accuracy and sample counts.
+
+    Args:
+        y_true: Ground truth labels (n_samples,).
+        y_pred: Predicted labels (n_samples,).
+        project_names: List of project names indexed by label.
+
+    Returns:
+        Dict mapping project_name -> {accuracy, n_samples, n_correct}.
+    """
+    from collections import defaultdict
+
+    # Count correct and total per class
+    correct_per_class: dict[int, int] = defaultdict(int)
+    total_per_class: dict[int, int] = defaultdict(int)
+
+    for true_label, pred_label in zip(y_true, y_pred, strict=True):
+        total_per_class[int(true_label)] += 1
+        if true_label == pred_label:
+            correct_per_class[int(true_label)] += 1
+
+    # Build result dict
+    result = {}
+    for label_idx, project_name in enumerate(project_names):
+        total = total_per_class.get(label_idx, 0)
+        correct = correct_per_class.get(label_idx, 0)
+        accuracy = correct / total if total > 0 else 0.0
+        result[project_name] = {
+            "accuracy": accuracy,
+            "n_samples": total,
+            "n_correct": correct,
+        }
+
+    return result
+
+
+def compute_per_project_forgetting(
+    project_accuracies: dict[int, dict[str, dict[str, float]]],
+    current_year: int,
+    project_names: list[str],
+) -> dict[str, dict[str, float]]:
+    """Compute per-project forgetting rates.
+
+    Note: This requires per-project accuracies to be tracked at each year.
+    If not available, use overall forgetting as proxy.
+
+    Args:
+        accuracy_matrix: Overall (train_year, test_year) -> accuracy mapping.
+        project_accuracies: Dict mapping year -> project -> {accuracy, ...}.
+        current_year: Current training year.
+        project_names: List of project names.
+
+    Returns:
+        Dict mapping project_name -> {forgetting, peak_accuracy, current_accuracy}.
+    """
+    result = {}
+
+    for project_name in project_names:
+        # Find peak accuracy for this project across all years
+        peak_acc = 0.0
+        current_acc = 0.0
+
+        for year, project_stats in project_accuracies.items():
+            if project_name in project_stats:
+                acc = project_stats[project_name]["accuracy"]
+                if year <= current_year:
+                    peak_acc = max(peak_acc, acc)
+                if year == current_year:
+                    current_acc = acc
+
+            # Compute forgetting
+            forgetting = max(0.0, (peak_acc - current_acc) / peak_acc) if peak_acc > 0 else 0.0
+
+        result[project_name] = {
+            "forgetting": forgetting,
+            "peak_accuracy": peak_acc,
+            "current_accuracy": current_acc,
+        }
+
+    return result
+
+
+# =============================================================================
 # Visualization Utilities
 # =============================================================================
 

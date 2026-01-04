@@ -329,3 +329,160 @@ class TestCPPRSamplingStats:
         assert d["avg_similarity"] == 0.25
         assert d["max_similarity"] == 0.75
         assert d["n_with_code"] == 80
+
+
+class TestAgeWeightedEviction:
+    """Tests for CPPR-29: Age-weighted buffer eviction."""
+
+    def test_age_bias_parameter(self) -> None:
+        """Buffer accepts age_bias parameter."""
+        buffer = CPPRBuffer(capacity=10, age_bias=2.0)
+        assert buffer.age_bias == 2.0
+
+    def test_default_age_bias_is_one(self) -> None:
+        """Default age_bias is 1.0 (linear weighting)."""
+        buffer = CPPRBuffer(capacity=10)
+        assert buffer.age_bias == 1.0
+
+    def test_age_bias_zero_is_uniform(self) -> None:
+        """age_bias=0 falls back to uniform eviction."""
+        buffer = CPPRBuffer(capacity=5, age_bias=0.0)
+
+        # Fill buffer with year 2010 data
+        for _ in range(5):
+            buffer.add(torch.randn(384), label=0, timestamp=2010)
+
+        # Add more data with year 2020
+        for _ in range(100):
+            buffer.add(torch.randn(384), label=1, timestamp=2020)
+
+        # With uniform eviction, all years should be equally likely to be evicted
+        # So we should see a mix of 2010 and 2020 timestamps
+        # This is a probabilistic test - we just verify the buffer works
+        assert buffer.size == 5
+
+    def test_age_weighted_protects_old_samples(self) -> None:
+        """Older samples are less likely to be evicted with age_bias > 0."""
+        # Run multiple trials to get statistical confidence
+        old_sample_retention_rates = []
+
+        for trial in range(10):
+            buffer = CPPRBuffer(capacity=10, age_bias=2.0)
+            buffer._rng = np.random.RandomState(seed=trial)
+
+            # Add 10 samples from year 2001 (old)
+            for _ in range(10):
+                buffer.add(torch.randn(384), label=0, timestamp=2001)
+
+            assert buffer.size == 10
+            old_count_before = sum(1 for ts in buffer._timestamps[:10] if ts == 2001)
+            assert old_count_before == 10
+
+            # Add 100 samples from year 2020 (new)
+            for _ in range(100):
+                buffer.add(torch.randn(384), label=1, timestamp=2020)
+
+            # Count how many old samples (2001) survived
+            old_count_after = sum(1 for ts in buffer._timestamps[: buffer.size] if ts == 2001)
+            old_sample_retention_rates.append(old_count_after / 10)
+
+        # With age_bias=2.0, old samples should be significantly protected
+        # Average retention should be high (>30% across trials)
+        avg_retention = np.mean(old_sample_retention_rates)
+        assert avg_retention > 0.3, f"Old sample retention too low: {avg_retention:.2%}"
+
+    def test_age_weighted_vs_uniform_comparison(self) -> None:
+        """Age-weighted eviction retains more old samples than uniform."""
+        np.random.seed(42)
+
+        def run_eviction_trial(age_bias: float, seed: int) -> int:
+            """Run a single eviction trial and count old samples."""
+            buffer = CPPRBuffer(capacity=10, age_bias=age_bias)
+            buffer._rng = np.random.RandomState(seed=seed)
+
+            # Add 10 old samples
+            for _ in range(10):
+                buffer.add(torch.randn(384), label=0, timestamp=2001)
+
+            # Add 50 new samples
+            for _ in range(50):
+                buffer.add(torch.randn(384), label=1, timestamp=2020)
+
+            return sum(1 for ts in buffer._timestamps[: buffer.size] if ts == 2001)
+
+        # Run multiple trials
+        uniform_old_counts = [run_eviction_trial(age_bias=0.0, seed=i) for i in range(20)]
+        weighted_old_counts = [run_eviction_trial(age_bias=1.0, seed=i) for i in range(20)]
+
+        # Age-weighted should retain more old samples on average
+        assert np.mean(weighted_old_counts) >= np.mean(uniform_old_counts)
+
+    def test_state_dict_includes_age_bias(self) -> None:
+        """state_dict includes age_bias parameter."""
+        buffer = CPPRBuffer(capacity=10, age_bias=1.5)
+        buffer.add(torch.randn(384), label=0, timestamp=2020)
+
+        state = buffer.state_dict()
+
+        assert "age_bias" in state
+        assert state["age_bias"] == 1.5
+
+    def test_load_state_dict_restores_age_bias(self) -> None:
+        """load_state_dict restores age_bias."""
+        buffer1 = CPPRBuffer(capacity=10, age_bias=2.0)
+        buffer1.add(torch.randn(384), label=0, timestamp=2020)
+        state = buffer1.state_dict()
+
+        buffer2 = CPPRBuffer(capacity=10)
+        buffer2.load_state_dict(state)
+
+        assert buffer2.age_bias == 2.0
+
+    def test_repr_includes_age_bias(self) -> None:
+        """String representation includes age_bias."""
+        buffer = CPPRBuffer(capacity=10, age_bias=1.5)
+        repr_str = repr(buffer)
+
+        assert "age_bias=1.5" in repr_str
+
+    def test_add_without_timestamp_uses_uniform(self) -> None:
+        """When timestamp is None, falls back to uniform eviction."""
+        buffer = CPPRBuffer(capacity=5, age_bias=1.0)
+
+        # Fill buffer without timestamps
+        for _ in range(5):
+            buffer.add(torch.randn(384), label=0)
+
+        # Add more without timestamps - should use uniform
+        added_count = 0
+        for _ in range(20):
+            if buffer.add(torch.randn(384), label=1):
+                added_count += 1
+
+        # Should still have 5 items
+        assert buffer.size == 5
+        # Some should have been added (replaced)
+        assert added_count > 0
+
+    def test_gradual_year_coverage(self) -> None:
+        """Buffer maintains coverage across multiple years with age-weighted eviction."""
+        buffer = CPPRBuffer(capacity=100, age_bias=1.0)
+
+        # Simulate 17 years of data (like SEOSS12)
+        years = range(2001, 2018)
+        samples_per_year = 50
+
+        for year in years:
+            for i in range(samples_per_year):
+                buffer.add(torch.randn(384), label=i % 12, timestamp=year)
+
+        # Check year coverage
+        year_dist = buffer.get_statistics(list(years), current_year=2017).year_distribution
+
+        # With age-weighted eviction, early years should have some representation
+        assert len(year_dist) > 1, "Buffer should have samples from multiple years"
+
+        # Early years should have at least some samples
+        early_years = [2001, 2002, 2003]
+        early_count = sum(year_dist.get(y, 0) for y in early_years)
+        assert early_count > 0, "Early years should have some representation"

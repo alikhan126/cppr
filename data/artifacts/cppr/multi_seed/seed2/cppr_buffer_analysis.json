@@ -1,0 +1,706 @@
+{
+  "final_stats": {
+    "size": 5000,
+    "capacity": 5000,
+    "total_seen": 272090,
+    "fill_ratio": 1.0,
+    "project_distribution": {
+      "unknown": 5000
+    },
+    "year_distribution": {
+      "2017": 493,
+      "2001": 16,
+      "2009": 351,
+      "2008": 301,
+      "2010": 335,
+      "2015": 475,
+      "2011": 338,
+      "2016": 672,
+      "2013": 312,
+      "2014": 323,
+      "2012": 300,
+      "2002": 73,
+      "2007": 404,
+      "2003": 110,
+      "2004": 197,
+      "2005": 118,
+      "2006": 182
+    },
+    "temporal_coverage": 1.0,
+    "n_projects": 1,
+    "n_years": 17,
+    "age_histogram": {
+      "0": 493,
+      "16": 16,
+      "8": 351,
+      "9": 301,
+      "7": 335,
+      "2": 475,
+      "6": 338,
+      "1": 672,
+      "4": 312,
+      "3": 323,
+      "5": 300,
+      "15": 73,
+      "10": 404,
+      "14": 110,
+      "13": 197,
+      "12": 118,
+      "11": 182
+    }
+  },
+  "code_coverage": {
+    "n_with_code": 2389,
+    "n_without_code": 2611,
+    "pct_with_code": 0.4778,
+    "avg_code_set_size": 4.23
+  },
+  "history": [
+    {
+      "size": 40,
+      "capacity": 5000,
+      "total_seen": 40,
+      "fill_ratio": 0.008,
+      "project_distribution": {
+        "unknown": 40
+      },
+      "year_distribution": {
+        "2001": 40
+      },
+      "temporal_coverage": 0.058823529411764705,
+      "n_projects": 1,
+      "n_years": 1,
+      "age_histogram": {
+        "0": 40
+      },
+      "n_with_code": 0,
+      "n_without_code": 40,
+      "pct_with_code": 0.0,
+      "avg_code_set_size": 0.0
+    },
+    {
+      "size": 300,
+      "capacity": 5000,
+      "total_seen": 300,
+      "fill_ratio": 0.06,
+      "project_distribution": {
+        "unknown": 300
+      },
+      "year_distribution": {
+        "2001": 40,
+        "2002": 260
+      },
+      "temporal_coverage": 0.11764705882352941,
+      "n_projects": 1,
+      "n_years": 2,
+      "age_histogram": {
+        "1": 40,
+        "0": 260
+      },
+      "n_with_code": 5,
+      "n_without_code": 295,
+      "pct_with_code": 0.016666666666666666,
+      "avg_code_set_size": 0.016666666666666666
+    },
+    {
+      "size": 680,
+      "capacity": 5000,
+      "total_seen": 680,
+      "fill_ratio": 0.136,
+      "project_distribution": {
+        "unknown": 680
+      },
+      "year_distribution": {
+        "2001": 40,
+        "2002": 260,
+        "2003": 380
+      },
+      "temporal_coverage": 0.17647058823529413,
+      "n_projects": 1,
+      "n_years": 3,
+      "age_histogram": {
+        "2": 40,
+        "1": 260,
+        "0": 380
+      },
+      "n_with_code": 25,
+      "n_without_code": 655,
+      "pct_with_code": 0.03676470588235294,
+      "avg_code_set_size": 0.16911764705882354
+    },
+    {
+      "size": 1480,
+      "capacity": 5000,
+      "total_seen": 1480,
+      "fill_ratio": 0.296,
+      "project_distribution": {
+        "unknown": 1480
+      },
+      "year_distribution": {
+        "2001": 40,
+        "2002": 260,
+        "2003": 380,
+        "2004": 800
+      },
+      "temporal_coverage": 0.23529411764705882,
+      "n_projects": 1,
+      "n_years": 4,
+      "age_histogram": {
+        "3": 40,
+        "2": 260,
+        "1": 380,
+        "0": 800
+      },
+      "n_with_code": 60,
+      "n_without_code": 1420,
+      "pct_with_code": 0.04054054054054054,
+      "avg_code_set_size": 0.22297297297297297
+    },
+    {
+      "size": 2180,
+      "capacity": 5000,
+      "total_seen": 2180,
+      "fill_ratio": 0.436,
+      "project_distribution": {
+        "unknown": 2180
+      },
+      "year_distribution": {
+        "2001": 40,
+        "2002": 260,
+        "2003": 380,
+        "2004": 800,
+        "2005": 700
+      },
+      "temporal_coverage": 0.29411764705882354,
+      "n_projects": 1,
+      "n_years": 5,
+      "age_histogram": {
+        "4": 40,
+        "3": 260,
+        "2": 380,
+        "1": 800,
+        "0": 700
+      },
+      "n_with_code": 255,
+      "n_without_code": 1925,
+      "pct_with_code": 0.11697247706422019,
+      "avg_code_set_size": 0.5
+    },
+    {
+      "size": 3870,
+      "capacity": 5000,
+      "total_seen": 3870,
+      "fill_ratio": 0.774,
+      "project_distribution": {
+        "unknown": 3870
+      },
+      "year_distribution": {
+        "2001": 40,
+        "2002": 260,
+        "2003": 380,
+        "2004": 800,
+        "2005": 700,
+        "2006": 1690
+      },
+      "temporal_coverage": 0.35294117647058826,
+      "n_projects": 1,
+      "n_years": 6,
+      "age_histogram": {
+        "5": 40,
+        "4": 260,
+        "3": 380,
+        "2": 800,
+        "1": 700,
+        "0": 1690
+      },
+      "n_with_code": 1055,
+      "n_without_code": 2815,
+      "pct_with_code": 0.27260981912144705,
+      "avg_code_set_size": 1.8979328165374676
+    },
+    {
+      "size": 5000,
+      "capacity": 5000,
+      "total_seen": 11710,
+      "fill_ratio": 1.0,
+      "project_distribution": {
+        "unknown": 5000
+      },
+      "year_distribution": {
+        "2007": 2653,
+        "2001": 33,
+        "2002": 207,
+        "2003": 286,
+        "2004": 572,
+        "2005": 431,
+        "2006": 818
+      },
+      "temporal_coverage": 0.4117647058823529,
+      "n_projects": 1,
+      "n_years": 7,
+      "age_histogram": {
+        "0": 2653,
+        "6": 33,
+        "5": 207,
+        "4": 286,
+        "3": 572,
+        "2": 431,
+        "1": 818
+      },
+      "n_with_code": 1810,
+      "n_without_code": 3190,
+      "pct_with_code": 0.362,
+      "avg_code_set_size": 2.9956
+    },
+    {
+      "size": 5000,
+      "capacity": 5000,
+      "total_seen": 21230,
+      "fill_ratio": 1.0,
+      "project_distribution": {
+        "unknown": 5000
+      },
+      "year_distribution": {
+        "2008": 1761,
+        "2001": 28,
+        "2007": 1491,
+        "2002": 170,
+        "2003": 233,
+        "2004": 450,
+        "2005": 323,
+        "2006": 544
+      },
+      "temporal_coverage": 0.47058823529411764,
+      "n_projects": 1,
+      "n_years": 8,
+      "age_histogram": {
+        "0": 1761,
+        "7": 28,
+        "1": 1491,
+        "6": 170,
+        "5": 233,
+        "4": 450,
+        "3": 323,
+        "2": 544
+      },
+      "n_with_code": 1997,
+      "n_without_code": 3003,
+      "pct_with_code": 0.3994,
+      "avg_code_set_size": 3.192
+    },
+    {
+      "size": 5000,
+      "capacity": 5000,
+      "total_seen": 35805,
+      "fill_ratio": 1.0,
+      "project_distribution": {
+        "unknown": 5000
+      },
+      "year_distribution": {
+        "2009": 1600,
+        "2001": 24,
+        "2008": 976,
+        "2007": 1021,
+        "2002": 147,
+        "2003": 205,
+        "2004": 358,
+        "2005": 256,
+        "2006": 413
+      },
+      "temporal_coverage": 0.5294117647058824,
+      "n_projects": 1,
+      "n_years": 9,
+      "age_histogram": {
+        "0": 1600,
+        "8": 24,
+        "1": 976,
+        "2": 1021,
+        "7": 147,
+        "6": 205,
+        "5": 358,
+        "4": 256,
+        "3": 413
+      },
+      "n_with_code": 2230,
+      "n_without_code": 2770,
+      "pct_with_code": 0.446,
+      "avg_code_set_size": 4.4812
+    },
+    {
+      "size": 5000,
+      "capacity": 5000,
+      "total_seen": 51865,
+      "fill_ratio": 1.0,
+      "project_distribution": {
+        "unknown": 5000
+      },
+      "year_distribution": {
+        "2010": 1211,
+        "2001": 22,
+        "2009": 1055,
+        "2008": 701,
+        "2007": 801,
+        "2002": 128,
+        "2003": 186,
+        "2004": 324,
+        "2005": 223,
+        "2006": 349
+      },
+      "temporal_coverage": 0.5882352941176471,
+      "n_projects": 1,
+      "n_years": 10,
+      "age_histogram": {
+        "0": 1211,
+        "9": 22,
+        "1": 1055,
+        "2": 701,
+        "3": 801,
+        "8": 128,
+        "7": 186,
+        "6": 324,
+        "5": 223,
+        "4": 349
+      },
+      "n_with_code": 2272,
+      "n_without_code": 2728,
+      "pct_with_code": 0.4544,
+      "avg_code_set_size": 4.4186
+    },
+    {
+      "size": 5000,
+      "capacity": 5000,
+      "total_seen": 71155,
+      "fill_ratio": 1.0,
+      "project_distribution": {
+        "unknown": 5000
+      },
+      "year_distribution": {
+        "2011": 1103,
+        "2001": 22,
+        "2009": 804,
+        "2008": 560,
+        "2010": 769,
+        "2007": 678,
+        "2002": 113,
+        "2003": 162,
+        "2004": 289,
+        "2005": 202,
+        "2006": 298
+      },
+      "temporal_coverage": 0.6470588235294118,
+      "n_projects": 1,
+      "n_years": 11,
+      "age_histogram": {
+        "0": 1103,
+        "10": 22,
+        "2": 804,
+        "3": 560,
+        "1": 769,
+        "4": 678,
+        "9": 113,
+        "8": 162,
+        "7": 289,
+        "6": 202,
+        "5": 298
+      },
+      "n_with_code": 2365,
+      "n_without_code": 2635,
+      "pct_with_code": 0.473,
+      "avg_code_set_size": 4.4984
+    },
+    {
+      "size": 5000,
+      "capacity": 5000,
+      "total_seen": 90795,
+      "fill_ratio": 1.0,
+      "project_distribution": {
+        "unknown": 5000
+      },
+      "year_distribution": {
+        "2012": 885,
+        "2001": 20,
+        "2009": 665,
+        "2008": 483,
+        "2010": 609,
+        "2011": 763,
+        "2007": 610,
+        "2002": 101,
+        "2003": 148,
+        "2004": 265,
+        "2005": 177,
+        "2006": 274
+      },
+      "temporal_coverage": 0.7058823529411765,
+      "n_projects": 1,
+      "n_years": 12,
+      "age_histogram": {
+        "0": 885,
+        "11": 20,
+        "3": 665,
+        "4": 483,
+        "2": 609,
+        "1": 763,
+        "5": 610,
+        "10": 101,
+        "9": 148,
+        "8": 265,
+        "7": 177,
+        "6": 274
+      },
+      "n_with_code": 2384,
+      "n_without_code": 2616,
+      "pct_with_code": 0.4768,
+      "avg_code_set_size": 4.6418
+    },
+    {
+      "size": 5000,
+      "capacity": 5000,
+      "total_seen": 115465,
+      "fill_ratio": 1.0,
+      "project_distribution": {
+        "unknown": 5000
+      },
+      "year_distribution": {
+        "2012": 627,
+        "2001": 19,
+        "2009": 551,
+        "2008": 429,
+        "2010": 511,
+        "2011": 584,
+        "2013": 838,
+        "2002": 91,
+        "2007": 549,
+        "2003": 141,
+        "2004": 249,
+        "2005": 162,
+        "2006": 249
+      },
+      "temporal_coverage": 0.7647058823529411,
+      "n_projects": 1,
+      "n_years": 13,
+      "age_histogram": {
+        "1": 627,
+        "12": 19,
+        "4": 551,
+        "5": 429,
+        "3": 511,
+        "2": 584,
+        "0": 838,
+        "11": 91,
+        "6": 549,
+        "10": 141,
+        "9": 249,
+        "8": 162,
+        "7": 249
+      },
+      "n_with_code": 2393,
+      "n_without_code": 2607,
+      "pct_with_code": 0.4786,
+      "avg_code_set_size": 4.5866
+    },
+    {
+      "size": 5000,
+      "capacity": 5000,
+      "total_seen": 146305,
+      "fill_ratio": 1.0,
+      "project_distribution": {
+        "unknown": 5000
+      },
+      "year_distribution": {
+        "2014": 815,
+        "2001": 17,
+        "2009": 479,
+        "2008": 387,
+        "2010": 446,
+        "2012": 487,
+        "2011": 476,
+        "2013": 555,
+        "2002": 89,
+        "2007": 506,
+        "2003": 127,
+        "2004": 237,
+        "2005": 150,
+        "2006": 229
+      },
+      "temporal_coverage": 0.8235294117647058,
+      "n_projects": 1,
+      "n_years": 14,
+      "age_histogram": {
+        "0": 815,
+        "13": 17,
+        "5": 479,
+        "6": 387,
+        "4": 446,
+        "2": 487,
+        "3": 476,
+        "1": 555,
+        "12": 89,
+        "7": 506,
+        "11": 127,
+        "10": 237,
+        "9": 150,
+        "8": 229
+      },
+      "n_with_code": 2424,
+      "n_without_code": 2576,
+      "pct_with_code": 0.4848,
+      "avg_code_set_size": 4.6612
+    },
+    {
+      "size": 5000,
+      "capacity": 5000,
+      "total_seen": 191485,
+      "fill_ratio": 1.0,
+      "project_distribution": {
+        "unknown": 5000
+      },
+      "year_distribution": {
+        "2014": 512,
+        "2001": 16,
+        "2009": 421,
+        "2008": 341,
+        "2010": 389,
+        "2015": 903,
+        "2011": 399,
+        "2013": 418,
+        "2012": 388,
+        "2002": 78,
+        "2007": 453,
+        "2003": 116,
+        "2004": 217,
+        "2005": 136,
+        "2006": 213
+      },
+      "temporal_coverage": 0.8823529411764706,
+      "n_projects": 1,
+      "n_years": 15,
+      "age_histogram": {
+        "1": 512,
+        "14": 16,
+        "6": 421,
+        "7": 341,
+        "5": 389,
+        "0": 903,
+        "4": 399,
+        "2": 418,
+        "3": 388,
+        "13": 78,
+        "8": 453,
+        "12": 116,
+        "11": 217,
+        "10": 136,
+        "9": 213
+      },
+      "n_with_code": 2512,
+      "n_without_code": 2488,
+      "pct_with_code": 0.5024,
+      "avg_code_set_size": 4.9204
+    },
+    {
+      "size": 5000,
+      "capacity": 5000,
+      "total_seen": 242370,
+      "fill_ratio": 1.0,
+      "project_distribution": {
+        "unknown": 5000
+      },
+      "year_distribution": {
+        "2014": 371,
+        "2001": 16,
+        "2009": 375,
+        "2008": 313,
+        "2010": 352,
+        "2015": 580,
+        "2011": 361,
+        "2016": 848,
+        "2013": 337,
+        "2012": 323,
+        "2002": 75,
+        "2007": 422,
+        "2003": 111,
+        "2004": 204,
+        "2005": 121,
+        "2006": 191
+      },
+      "temporal_coverage": 0.9411764705882353,
+      "n_projects": 1,
+      "n_years": 16,
+      "age_histogram": {
+        "2": 371,
+        "15": 16,
+        "7": 375,
+        "8": 313,
+        "6": 352,
+        "1": 580,
+        "5": 361,
+        "0": 848,
+        "3": 337,
+        "4": 323,
+        "14": 75,
+        "9": 422,
+        "13": 111,
+        "12": 204,
+        "11": 121,
+        "10": 191
+      },
+      "n_with_code": 2458,
+      "n_without_code": 2542,
+      "pct_with_code": 0.4916,
+      "avg_code_set_size": 4.5314
+    },
+    {
+      "size": 5000,
+      "capacity": 5000,
+      "total_seen": 272090,
+      "fill_ratio": 1.0,
+      "project_distribution": {
+        "unknown": 5000
+      },
+      "year_distribution": {
+        "2017": 493,
+        "2001": 16,
+        "2009": 351,
+        "2008": 301,
+        "2010": 335,
+        "2015": 475,
+        "2011": 338,
+        "2016": 672,
+        "2013": 312,
+        "2014": 323,
+        "2012": 300,
+        "2002": 73,
+        "2007": 404,
+        "2003": 110,
+        "2004": 197,
+        "2005": 118,
+        "2006": 182
+      },
+      "temporal_coverage": 1.0,
+      "n_projects": 1,
+      "n_years": 17,
+      "age_histogram": {
+        "0": 493,
+        "16": 16,
+        "8": 351,
+        "9": 301,
+        "7": 335,
+        "2": 475,
+        "6": 338,
+        "1": 672,
+        "4": 312,
+        "3": 323,
+        "5": 300,
+        "15": 73,
+        "10": 404,
+        "14": 110,
+        "13": 197,
+        "12": 118,
+        "11": 182
+      },
+      "n_with_code": 2389,
+      "n_without_code": 2611,
+      "pct_with_code": 0.4778,
+      "avg_code_set_size": 4.23
+    }
+  ]
+}
