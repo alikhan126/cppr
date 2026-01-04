@@ -81,7 +81,7 @@ With age-weighted eviction (`age_bias=1.0`):
 | Property | Value |
 |----------|-------|
 | **Seeds** | 1, 2, 3, 4, 5 |
-| **Methods** | CPPR (β=0.3, age_bias=1.0), Random Replay |
+| **Methods** | CPPR (β=0.2, age_bias=1.0), Random Replay |
 | **Dataset** | SEOSS-12 (112,408 issues, 12 projects) |
 | **Temporal Range** | 2001-2017 (17 tasks) |
 | **Buffer Size** | 5,000 |
@@ -310,7 +310,7 @@ Comparing EPIC-6 (with age-weighted eviction) to EPIC-5 (without):
 ### 8.3 Final Recommendations
 
 1. **Use CPPR with age_bias=1.0** — Optimal configuration validated
-2. **β=0.3 remains optimal** — Good balance between similarity and exploration
+2. **β=0.2 is optimal** — Best accuracy (84.85%) and lowest forgetting (4.6%)
 3. **Buffer size 5000** — Sufficient for 17-task temporal learning
 4. **Report p-values and CIs in thesis** — Strong statistical foundation
 
@@ -357,6 +357,46 @@ appropriate for paired designs and gives a larger effect size.
 
 ---
 
+## 10. Final Model Configuration
+
+Based on comprehensive ablation studies and multi-seed validation, the **final CPPR model** for thesis submission:
+
+### Configuration
+
+| Parameter | Value | Justification |
+|-----------|-------|---------------|
+| **Method** | CPPR (Code-Proximity Prioritized Replay) | Core contribution |
+| **Similarity** | Jaccard over code token sets | Best for discrete file sets |
+| **β (code weight)** | **0.2** | Best from beta sweep: 84.85% acc, 4.6% forgetting |
+| **Buffer Capacity** | 5,000 | Optimal performance/memory tradeoff |
+| **Replay Ratio** | 0.5 | 50% current, 50% replay each batch |
+| **Eviction Policy** | Age-weighted | Protects older samples from catastrophic loss |
+| **age_bias** | 1.0 | Linear age weighting |
+| **Hidden Size** | 256 | Classifier architecture |
+| **Dropout** | 0.3 | Regularization |
+| **Learning Rate** | 1e-3 | Training |
+| **Batch Size** | 32 | Training |
+| **Epochs/Year** | 5 | Per temporal task |
+| **Weight Decay** | 1e-4 | Regularization |
+
+### Final Metrics
+
+| Metric | CPPR (β=0.2) | Random Replay | Improvement |
+|--------|--------------|---------------|-------------|
+| **Accuracy** | **84.85%** | 80.26% | +4.59% |
+| **Forgetting** | **4.56%** | 9.39% | -51.4% |
+| **BWT** | **-0.0202** | -0.062 | +69.4% |
+| **Buffer Coverage** | 94%+ temporal | Variable | Better retention |
+
+### Model Artifact
+
+- **Checkpoint:** `models/final/cppr_best_model.pt`
+- **DVC Tracked:** `models/final/cppr_best_model.pt.dvc`
+- **Source:** `models/checkpoints/cppr_beta0.2_year2017.pt`
+
+---
+
 **Report Generated:** January 4, 2026
 **EPIC Status:** EPIC-6 Complete ✅
 **Statistical Validation:** All hypotheses confirmed with p < 0.001
+**Final Model:** CPPR β=0.2, age_bias=1.0, K=5000
