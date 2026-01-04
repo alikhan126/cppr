@@ -38,6 +38,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+import numpy.typing as npt
 
 logger = logging.getLogger(__name__)
 
@@ -475,8 +476,8 @@ class TemporalAccuracyMatrix:
 
 
 def compute_per_project_accuracy(
-    y_true: np.ndarray,
-    y_pred: np.ndarray,
+    y_true: npt.NDArray[Any],
+    y_pred: npt.NDArray[Any],
     project_names: list[str],
 ) -> dict[str, dict[str, float]]:
     """Compute per-project accuracy and sample counts.
