@@ -9,15 +9,25 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Code style: ruff](https://img.shields.io/badge/code%20style-ruff-000000.svg)](https://github.com/astral-sh/ruff)
 
-A continual learning system for incident routing that uses code-proximity signals to prioritize replay buffer sampling.
+A novel continual learning method that uses code-proximity signals to prioritize replay buffer sampling, achieving **84.32% accuracy** with **48% less forgetting** compared to random replay.
+
+## Key Results
+
+| Method | Accuracy | Forgetting | BWT | p-value |
+|--------|----------|------------|-----|---------|
+| Naive Online | 65.65% | 26.35% | -0.238 | — |
+| Random Replay | 80.26% ± 1.50% | 9.39% ± 1.37% | -0.062 | — |
+| **CPPR (β=0.2)** | **84.32% ± 1.21%** | **4.83% ± 1.10%** | **-0.018** | **< 0.001** |
+
+*Statistical validation: 5 seeds, paired t-tests, Cohen's d > 4.0 (very large effect)*
 
 ## Overview
 
-CPPR addresses the challenge of routing GitHub issues to the correct teams in large-scale open-source projects. Unlike traditional approaches that suffer from catastrophic forgetting when labels and codebase evolve, CPPR maintains performance by:
+CPPR addresses the challenge of continual learning on temporal software data. Unlike traditional replay methods that sample uniformly from a buffer, CPPR:
 
-1. **Code-Proximity Signals**: Linking issues to the code they reference via PRs, text mentions, and label centroids
-2. **Prioritized Replay**: Using code similarity to prioritize which historical examples to replay during training
-3. **Temporal Awareness**: Detecting and adapting to label distribution drift over time
+1. **Code-Proximity Signals**: Uses Jaccard similarity over code token sets to prioritize semantically related samples
+2. **Age-Weighted Eviction**: Protects older samples from being evicted, preventing catastrophic forgetting
+3. **Balanced Sampling**: Combines 20% similarity-based + 80% uniform sampling for optimal diversity
 
 ## Quick Start
 
@@ -25,7 +35,6 @@ CPPR addresses the challenge of routing GitHub issues to the correct teams in la
 
 - Python 3.10+
 - [uv](https://docs.astral.sh/uv/) package manager
-- GitHub Personal Access Token ([create one here](https://github.com/settings/tokens))
 
 ### Installation
 
@@ -34,316 +43,196 @@ CPPR addresses the challenge of routing GitHub issues to the correct teams in la
 curl -LsSf https://astral.sh/uv/install.sh | sh
 
 # Clone and setup
-git clone https://github.com/your-org/cppr-msds-capstone-project.git
+git clone https://github.com/alikhan126/cppr-msds-capstone-project.git
 cd cppr-msds-capstone-project
 
-# Install dependencies and setup pre-commit hooks
+# Install dependencies
 make dev
-
-# Set GitHub token
-export GITHUB_TOKEN=ghp_your_token_here
 ```
 
-### Development Commands
+### Run CPPR Training
 
 ```bash
-make dev          # Setup development environment
-make lint         # Run linting and type checks
-make format       # Auto-format code
-make test         # Run tests
-make test-cov     # Run tests with coverage report
-make notebook     # Start Jupyter Lab
-make download-data # Download training data
-make dvc-pull     # Pull data from DVC remote
-make dvc-push     # Push data to DVC remote
-make pipeline     # Run DVC data pipeline
-make help         # Show all available commands
+# Train CPPR with optimal configuration (β=0.2, K=5000)
+uv run python scripts/train_cppr.py --beta 0.2 --buffer-size 5000 --age-bias 1.0
+
+# Train Random Replay baseline
+uv run python scripts/train_random_replay.py --buffer-size 5000
+
+# Run multi-seed experiments
+uv run python scripts/run_multi_seed.py --seeds 1,2,3,4,5
+
+# Compute statistical significance
+uv run python scripts/compute_significance.py
 ```
 
-### Run the CLI
+### Generate Thesis Figures
 
 ```bash
-# Show available commands
-uv run cppr --help
+# Generate all publication-quality figures
+uv run python scripts/generate_thesis_figures.py
 
-# Download issues from a repository
-uv run cppr download kubernetes/kubernetes --limit 1000
+# Generate ablation analysis report
+uv run python scripts/consolidate_ablations.py
 
-# Train a model (coming soon)
-uv run cppr train --config configs/experiments/kubernetes.yaml
+# Generate per-project analysis
+uv run python scripts/per_project_analysis.py
 ```
+
+## Final Model Configuration
+
+| Parameter | Value | Justification |
+|-----------|-------|---------------|
+| **β (code weight)** | 0.2 | Best accuracy (84.85%) from beta sweep |
+| **Buffer size K** | 5,000 | Optimal memory-accuracy tradeoff |
+| **Similarity metric** | Jaccard | Best on discrete code token sets |
+| **age_bias** | 1.0 | Protects early-year samples |
+| **Replay ratio** | 0.5 | 50% current + 50% replay |
 
 ## Project Structure
 
 ```
 cppr-msds-capstone-project/
-├── .github/
-│   ├── workflows/ci.yml          # CI pipeline
-│   └── PULL_REQUEST_TEMPLATE.md
-├── configs/
-│   ├── base.yaml                  # Default configuration
-│   └── experiments/
-│       └── kubernetes.yaml        # Kubernetes experiment config
-├── .dvc/                          # DVC configuration
-├── dvc.yaml                       # DVC pipeline definition
-├── data/
-│   ├── raw/                       # Downloaded issue data (DVC tracked)
-│   ├── processed/                 # Preprocessed data (DVC tracked)
-│   ├── features/                  # Extracted features (DVC tracked)
-│   ├── snapshots/                 # Temporal snapshots (DVC tracked)
-│   ├── feasibility/               # Feasibility study data
-│   └── validation/                # Cross-repo validation data
-├── docs/
-│   └── DATA_VALIDATION_REPORT.md  # Data analysis report
-├── notebooks/
-│   ├── 00_data_feasibility.ipynb
-│   ├── 01_cross_repo_validation.ipynb
-│   └── 02_data_preparation.ipynb
-├── src/cppr/
-│   ├── __init__.py
-│   ├── cli.py                     # CLI entry point
-│   ├── config/
-│   │   ├── __init__.py
-│   │   └── settings.py            # Pydantic settings
+├── src/cppr/                 # Core CPPR implementation
+│   ├── training/
+│   │   ├── cppr_buffer.py    # CPPR replay buffer with age-weighted eviction
+│   │   ├── base_trainer.py   # Unified training loop
+│   │   ├── continual_metrics.py  # ACC/BWT/FWT/Forgetting computation
+│   │   └── similarity.py     # Jaccard/cosine similarity functions
 │   ├── data/
-│   │   ├── __init__.py
-│   │   ├── schemas.py             # Data models
-│   │   ├── scraper.py             # GitHub issues scraper
-│   │   ├── preprocessing.py       # Data preprocessing
-│   │   └── snapshots.py           # Temporal snapshots
-│   ├── features/
-│   │   ├── __init__.py
-│   │   ├── embeddings.py          # Text embeddings (SBERT)
-│   │   └── code_signals.py        # Code proximity signals
-│   ├── experiment/
-│   │   ├── __init__.py
-│   │   ├── config.py              # MLflow configuration
-│   │   ├── tracker.py             # Experiment tracker
-│   │   └── utils.py               # Comparison/export utils
-│   └── utils/
-│       ├── __init__.py
-│       └── reproducibility.py     # Reproducibility utilities
-├── mlruns/                         # MLflow tracking data (gitignored)
-├── tests/
-│   ├── conftest.py                # Pytest fixtures
-│   ├── experiment/
-│   │   ├── test_tracker.py
-│   │   └── test_integration.py
-│   └── unit/
-│       ├── test_data_schemas.py
-│       └── test_reproducibility.py
-├── .pre-commit-config.yaml
-├── Makefile
-├── pyproject.toml
-└── README.md
+│   │   └── dataset.py        # SEOSS-12 dataset interface
+│   └── models/
+│       └── classifier.py     # MLP classifier on SBERT embeddings
+├── scripts/                   # Training and analysis scripts
+│   ├── train_cppr.py         # CPPR training script
+│   ├── train_random_replay.py # Random replay baseline
+│   ├── train_naive_online.py  # Naive online baseline
+│   ├── train_ewc.py          # EWC baseline
+│   ├── sweep_beta.py         # β hyperparameter sweep
+│   ├── sweep_buffer_size.py  # Buffer size ablation
+│   ├── run_multi_seed.py     # Multi-seed experiment runner
+│   ├── compute_significance.py # Statistical significance analysis
+│   ├── generate_thesis_figures.py # Publication-quality figures
+│   ├── consolidate_ablations.py # Ablation report generation
+│   └── per_project_analysis.py # Per-project breakdown
+├── data/
+│   ├── features/seoss12/     # SEOSS-12 dataset features
+│   ├── artifacts/            # Experiment results and metrics
+│   │   ├── cppr/             # CPPR results (beta sweep, buffer ablation, multi-seed)
+│   │   ├── random_replay/    # Random replay results
+│   │   ├── naive_online/     # Naive online results
+│   │   └── multi_seed/       # Aggregated multi-seed results
+│   └── splits/               # Train/val/test temporal splits
+├── docs/
+│   ├── CPPR_THESIS_REPORT.md # Full thesis (Chapters 1-6)
+│   ├── EPIC6_STATISTICAL_VALIDATION_REPORT.md # Statistical analysis
+│   ├── thesis/cppr_thesis.tex # LaTeX version
+│   └── defense/cppr_defense_slides.md # 30-slide defense presentation
+├── reports/
+│   ├── figures/thesis/       # Publication-quality figures (PDF + PNG)
+│   ├── ablation_analysis.md  # Ablation study summary
+│   └── per_project_analysis.md # Per-year performance breakdown
+├── models/
+│   └── final/cppr_best_model.pt # Final trained model
+├── tests/                    # Unit and integration tests
+└── configs/                  # Experiment configurations
 ```
+
+## Dataset: SEOSS-12
+
+| Property | Value |
+|----------|-------|
+| Total Issues | 112,408 |
+| Projects | 12 open-source projects |
+| Temporal Range | 2001-2017 (17 learning tasks) |
+| Features | SBERT (384d) + code tokens (sparse) |
+| Train/Val/Test | 79,001 / 22,875 / 10,532 |
+
+*See [docs/dataset_interface.md](docs/dataset_interface.md) for details.*
 
 ## Documentation
 
-| Guide | Description |
-|-------|-------------|
-| 📊 [Data Validation Report](docs/DATA_VALIDATION_REPORT.md) | Feasibility analysis for Kubernetes, TensorFlow, VSCode |
-| 📥 [Data Scraping Guide](docs/DATA_SCRAPING_GUIDE.md) | How to scrape GitHub issues with rate limiting |
-| 📦 [DVC Guide](docs/DVC_GUIDE.md) | Data versioning and pipeline management |
-| 🧪 [Experiment Tracking](docs/EXPERIMENT_TRACKING.md) | MLflow setup and usage |
+| Document | Description |
+|----------|-------------|
+| [CPPR Thesis Report](docs/CPPR_THESIS_REPORT.md) | Full thesis with Chapters 1-6, figures, and appendices |
+| [Statistical Validation](docs/EPIC6_STATISTICAL_VALIDATION_REPORT.md) | Multi-seed analysis, p-values, confidence intervals |
+| [Ablation Analysis](reports/ablation_analysis.md) | Beta sweep, buffer size, similarity metric comparison |
+| [Per-Project Analysis](reports/per_project_analysis.md) | Per-year forgetting breakdown and retention analysis |
+| [Defense Slides](docs/defense/cppr_defense_slides.md) | 30-slide presentation for thesis defense |
 
-## Data Validation Status
+## Figures
 
-**Phase**: Data Validation Complete ✓
+All figures are in `reports/figures/thesis/`:
 
-📄 **[Full Data Validation Report](docs/DATA_VALIDATION_REPORT.md)**
+| Figure | Description |
+|--------|-------------|
+| `fig1_main_comparison.pdf` | Main method comparison (Accuracy, BWT, Forgetting) |
+| `fig2_temporal_progression.pdf` | Accuracy over 17 temporal tasks |
+| `fig3_beta_sweep.pdf` | β hyperparameter sweep curves |
+| `fig4_buffer_size.pdf` | Buffer size ablation (CPPR vs Replay) |
+| `fig5_accuracy_heatmap.pdf` | Train-year × Test-year accuracy matrix |
+| `fig6_confidence_intervals.pdf` | 95% CI comparison for CPPR vs Replay |
 
-| Repository | Labels | PR Coverage | Code Signals | Status |
-|------------|--------|-------------|--------------|--------|
-| **Kubernetes** | 77% (sig/*) | 52% | 70% | ✅ PRIMARY |
-| TensorFlow | 68% (comp:*) | 13% | ~40% | ⚠️ Text-only |
-| VSCode | 0% (area-*) | 6% | ~20% | ❌ Not viable |
+## Ablation Studies
 
-### Key Findings
+### Beta Hyperparameter Sweep
 
-- **Kubernetes is viable** with 70% code signal coverage via 3-tier extraction
-- **Distribution shift detected**: sig/api-machinery dropped 22% between H1→H2 2025
-- **Class imbalance**: 45:1 ratio (handled by `ClassBalancer`)
+| β | Accuracy | Forgetting | Interpretation |
+|---|----------|------------|----------------|
+| **0.2** | **84.85%** | 4.56% | **Optimal** |
+| 0.3 | 84.71% | 4.77% | Near-optimal |
+| 0.5 | 84.50% | 4.42% | Good |
+| 0.7 | 84.25% | 4.85% | Over-weighted |
 
-## Configuration
+### Buffer Size Ablation
 
-CPPR uses a layered configuration system:
+| Buffer K | CPPR Accuracy | Replay Accuracy | CPPR Advantage |
+|----------|---------------|-----------------|----------------|
+| 2,500 | 83.40% | 78.58% | +4.81% |
+| **5,000** | **84.85%** | 80.24% | **+4.62%** |
+| 10,000 | 85.22% | 82.43% | +2.79% |
 
-1. **Base config** (`configs/base.yaml`): Default settings
-2. **Experiment config** (`configs/experiments/*.yaml`): Experiment-specific overrides
-3. **Environment variables**: Runtime overrides with `CPPR_` prefix
+### Similarity Metric Comparison
 
-Example:
-```bash
-# Override seed via environment
-export CPPR_SEED=123
-
-# Override training batch size
-export CPPR_TRAINING__BATCH_SIZE=64
-```
+| Metric | Accuracy | Description |
+|--------|----------|-------------|
+| **Jaccard** | **84.85%** | Set intersection/union over code tokens |
+| Cosine | 84.83% | Cosine similarity on code vectors |
+| Temporal-only | 84.02% | β=0, age-weighted eviction only |
 
 ## Development
 
 ### Code Quality
 
-We use automated tools to maintain code quality:
+```bash
+make lint       # Run linting and type checks
+make format     # Auto-format code
+make test       # Run tests
+make test-cov   # Tests with coverage
+```
 
-- **ruff**: Linting and formatting (replaces black, isort, flake8)
-- **mypy**: Static type checking (strict mode)
-- **pre-commit**: Git hooks for automated checks
+### Experiment Tracking
+
+CPPR uses Weights & Biases for experiment tracking:
 
 ```bash
-# Run all checks
-make lint
-
-# Auto-fix issues
-make format
-
-# Run type checking only
-make typecheck
+# View W&B runs
+# Project: wandb.ai/ak58214n-pace-university/cppr-baselines/
 ```
 
-### Testing
+## Citation
 
-```bash
-# Run all tests
-make test
+If you use CPPR in your research, please cite:
 
-# Run with coverage report
-make test-cov
-
-# Run specific test file
-make test-file FILE=tests/unit/test_data_schemas.py
+```bibtex
+@mastersthesis{khan2026cppr,
+  author  = {Ali Khan},
+  title   = {Continual Learning for Temporal Project Classification: Code-Proximity Prioritized Replay},
+  school  = {Pace University},
+  year    = {2026},
+  type    = {Master's Thesis}
+}
 ```
-
-## Data Version Control (DVC)
-
-CPPR uses [DVC](https://dvc.org) to version large datasets, model checkpoints, and experiment artifacts.
-
-### DVC Pipeline
-
-```bash
-# View the data pipeline DAG
-make dvc-dag
-
-# Run the full data pipeline
-make pipeline
-
-# Check pipeline status
-make dvc-status
-```
-
-**Pipeline Stages:**
-1. `download_kubernetes_issues` - Fetch issues from GitHub
-2. `preprocess` - Clean, filter, and split data
-3. `generate_embeddings` - Create SBERT text embeddings
-4. `extract_code_signals` - Extract code proximity signals
-5. `create_snapshots` - Create temporal repository snapshots
-
-### Reproducibility
-
-```bash
-# Clone repo and get data
-git clone https://github.com/your-org/cppr-msds-capstone-project.git
-cd cppr-msds-capstone-project
-
-# Install dependencies
-make dev
-
-# Pull data from remote storage
-make dvc-pull
-
-# Reproduce any experiment by checking out its commit
-git checkout <experiment-commit>
-dvc checkout  # Data syncs automatically to match code version
-```
-
-### Configure DVC Remote
-
-By default, DVC uses a local temporary directory. For persistent storage:
-
-```bash
-# Use external drive (recommended for thesis work)
-uv run dvc remote modify local url /Volumes/External/cppr-dvc-storage
-
-# Or configure after cloning
-uv run dvc remote add -d local /path/to/your/storage
-```
-
-## Experiment Tracking
-
-CPPR uses MLflow for experiment tracking. All experiments are logged locally to the `mlruns/` directory.
-
-### Basic Usage
-
-```python
-from cppr.experiment import ExperimentTracker
-
-# Start tracking an experiment
-with ExperimentTracker(
-    experiment_name="cppr-baselines",
-    run_name="random-replay-seed42"
-) as tracker:
-    # Log hyperparameters
-    tracker.log_params({
-        "learning_rate": 0.001,
-        "batch_size": 32,
-        "buffer_size": 10000,
-    })
-
-    # Set tags for organization
-    tracker.set_tags({
-        "model": "random_replay",
-        "phase": "baseline",
-        "dataset": "kubernetes",
-    })
-
-    # Log training metrics
-    for epoch in range(10):
-        tracker.log_metrics({"train/loss": 0.5}, step=epoch)
-
-    # Log CL metrics
-    tracker.log_continual_learning_metrics(
-        acc=0.82, bwt=-0.05, fwt=0.12
-    )
-
-    # Save model checkpoint
-    tracker.log_model(model, "final_model")
-```
-
-### View Experiments
-
-```bash
-# Start MLflow UI
-uv run mlflow ui --backend-store-uri ./mlruns --port 5000
-
-# Open http://localhost:5000 in browser
-```
-
-### Compare Runs
-
-```python
-from cppr.experiment import compare_runs, get_best_run
-
-# Find best performing run
-best_run = get_best_run("cppr-baselines", metric="eval/acc")
-
-# Compare multiple runs
-df = compare_runs(["run1_id", "run2_id", "run3_id"])
-```
-
-## Roadmap
-
-- [x] Data feasibility validation
-- [x] Project structure and tooling
-- [x] Experiment tracking infrastructure (MLflow)
-- [x] Data Version Control (DVC) pipeline
-- [ ] Full Kubernetes data download (32K issues)
-- [ ] Feature extraction pipeline
-- [ ] CPPR algorithm implementation
-- [ ] Baseline comparisons (ER, EWC, Naive Fine-tuning)
-- [ ] Hyperparameter tuning (β parameter)
-- [ ] Results analysis and paper
 
 ## License
 
@@ -351,5 +240,6 @@ MIT
 
 ## Acknowledgments
 
-- Kubernetes project for providing well-labeled issue data
-- The continual learning research community for replay buffer methods
+- Pace University Seidenberg School of CSIS
+- SEOSS dataset maintainers
+- The continual learning research community

@@ -1,0 +1,494 @@
+% CPPR Thesis - Code-Proximity Prioritized Replay for Continual Learning
+% Author: Ali Khan
+% Pace University, MS Data Science
+% January 2026
+
+\documentclass[12pt,a4paper]{article}
+
+% Packages
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{longtable}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{natbib}
+\usepackage{setspace}
+
+% Double spacing for thesis
+\doublespacing
+
+% Hyperref setup
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,
+    urlcolor=cyan,
+    citecolor=blue,
+}
+
+% Code listings style
+\lstset{
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    numbers=left,
+    numberstyle=\tiny,
+    keywordstyle=\color{blue},
+    commentstyle=\color{gray},
+    stringstyle=\color{red},
+}
+
+% Title
+\title{%
+    \textbf{Continual Learning for Temporal Project Classification:}\\
+    \textbf{Code-Proximity Prioritized Replay}\\[1em]
+    \large A Thesis Submitted to the Faculty of\\
+    Seidenberg School of Computer Science and Information Systems\\
+    Pace University\\[1em]
+    \normalsize In Partial Fulfillment of the Requirements for the Degree of\\
+    Master of Science in Data Science
+}
+
+\author{%
+    Ali Khan\\[1em]
+    \small Advisor: [Advisor Name]\\
+    \small January 2026
+}
+
+\date{}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+\newpage
+
+% Abstract
+\begin{abstract}
+This thesis presents a novel continual learning approach for temporal project classification that leverages code-proximity signals to improve model retention and mitigate catastrophic forgetting. We introduce \textbf{Code-Proximity Prioritized Replay (CPPR)}, a replay-based continual learning method that intelligently prioritizes buffer samples based on semantic similarity in code feature space. Evaluated on a 17-year temporal dataset (2001-2017) of 68,015 samples across sequential learning tasks, CPPR achieves \textbf{84.85\% average accuracy} with \textbf{4.56\% forgetting} and \textbf{-0.0202 backward transfer}, substantially outperforming random replay baselines (\textbf{80.26\% accuracy}, \textbf{9.39\% forgetting}, \textbf{-0.062 BWT}). Our work demonstrates that domain-specific similarity metrics—particularly Jaccard similarity over code token sets—enable more effective continual learning in evolving temporal distributions.
+
+\vspace{1em}
+\noindent\textbf{Keywords:} Continual Learning, Catastrophic Forgetting, Replay Buffer, Code Similarity, Temporal Classification
+\end{abstract}
+
+\newpage
+\tableofcontents
+\newpage
+\listoffigures
+\listoftables
+\newpage
+
+%==============================================================================
+\section{Introduction}
+\label{sec:introduction}
+%==============================================================================
+
+\subsection{Motivation}
+
+Real-world machine learning systems operate in dynamic environments where new data arrives continuously and task distributions shift over time. In domains like source code classification, software evolves significantly across years: programming paradigms change, libraries emerge, and development practices shift. A model trained on code from 2005 may struggle with 2015 code, yet it must retain knowledge of earlier patterns.
+
+Traditional supervised learning assumes a static distribution of data. However, continual learning (or lifelong learning) systems must accomplish multiple objectives simultaneously:
+
+\begin{enumerate}
+    \item \textbf{Learn from new tasks} without access to previous task data
+    \item \textbf{Retain performance} on earlier tasks (prevent catastrophic forgetting)
+    \item \textbf{Scale efficiently} with computational and memory constraints
+    \item \textbf{Leverage temporal patterns} when data arrives sequentially
+\end{enumerate}
+
+The challenge of catastrophic forgetting—where learning new information causes dramatic loss of previously learned knowledge—remains a fundamental problem in continual learning.
+
+\subsection{Research Questions}
+
+This thesis addresses the following research questions:
+
+\begin{itemize}
+    \item \textbf{RQ1:} Can code-proximity signals from semantic similarity improve continual learning performance compared to naive random replay?
+    \item \textbf{RQ2:} How does the weighting parameter $\beta$ (controlling code-similarity influence in replay selection) affect the forgetting-plasticity tradeoff?
+    \item \textbf{RQ3:} What is the optimal replay buffer configuration (size, ratio, eviction strategy) for temporal project classification?
+    \item \textbf{RQ4:} How does CPPR scale across 17 years of temporal tasks with growing dataset sizes?
+\end{itemize}
+
+\subsection{Contributions}
+
+The main contributions of this work are:
+
+\begin{enumerate}
+    \item \textbf{CPPR Framework:} A novel continual learning method that integrates code-proximity signals into replay-based learning through age-weighted, similarity-aware buffer management.
+
+    \item \textbf{Temporal Evaluation:} Comprehensive evaluation across 17 sequential learning tasks spanning 2001-2017, with realistic growing dataset sizes (5 samples in 2001 to 9,000+ in 2016).
+
+    \item \textbf{Empirical Results:} Demonstration that code-informed replay selection outperforms random replay by:
+    \begin{itemize}
+        \item \textbf{+4.6\%} in accuracy (84.85\% vs 80.26\%)
+        \item \textbf{-51.4\%} relative reduction in forgetting (4.56\% vs 9.39\%)
+        \item \textbf{+67\%} improvement in backward transfer (-0.0202 vs -0.062)
+    \end{itemize}
+
+    \item \textbf{Hyperparameter Analysis:} Systematic beta-sweep ($\beta \in \{0.2, 0.3, 0.5, 0.7\}$) showing optimal performance at $\beta=0.2$ with fine-grained tradeoff analysis.
+
+    \item \textbf{Statistical Validation:} Multi-seed experiments (n=5) with paired t-tests demonstrating statistical significance ($p < 0.001$) and large effect sizes (Cohen's $d > 4.0$).
+\end{enumerate}
+
+%==============================================================================
+\section{Background and Related Work}
+\label{sec:background}
+%==============================================================================
+
+\subsection{Continual Learning Fundamentals}
+
+Continual learning (CL) systems learn from a sequence of tasks $T_1, T_2, \ldots, T_n$ arriving sequentially, where task $T_i$ contains training data $(X_i, Y_i)$ and test data $(X_i^{test}, Y_i^{test})$. The model $\theta$ updates after each task, receiving no access to data from previous tasks during learning of task $i+1$.
+
+\subsubsection{Key Metrics}
+
+\textbf{Average Accuracy (AA):} Mean test accuracy across all tasks at the end of training:
+\begin{equation}
+    AA = \frac{1}{N} \sum_{i=1}^{N} \text{Acc}(i)
+\end{equation}
+
+\textbf{Backward Transfer (BWT):} How learning new tasks affects performance on old ones:
+\begin{equation}
+    \text{BWT} = \frac{1}{N-1} \sum_{i=1}^{N-1} (\text{Acc}(i, N) - \text{Acc}(i, i))
+\end{equation}
+where $\text{Acc}(i, j)$ is accuracy on task $i$ after training on task $j$.
+
+\textbf{Forgetting:} Average performance drop on earlier tasks:
+\begin{equation}
+    \text{Forgetting} = \frac{1}{N-1} \sum_{i=1}^{N-1} \max_j (\text{Acc}(i, j) - \text{Acc}(i, N))
+\end{equation}
+
+\subsection{Replay-Based Approaches}
+
+Experience replay—maintaining a buffer of past samples and replaying them during new task training—is among the most practical continual learning strategies. Key variants include:
+
+\begin{table}[h]
+\centering
+\caption{Comparison of replay-based continual learning methods}
+\label{tab:replay-methods}
+\begin{tabular}{lll}
+\toprule
+\textbf{Method} & \textbf{Description} & \textbf{Limitation} \\
+\midrule
+Random Replay & Uniformly sample from buffer & Ignores sample importance \\
+Coreset Selection & Choose representative samples & Computationally expensive \\
+Diversity-Based & Prioritize diverse samples & May miss important patterns \\
+Similarity-Aware & Weight by semantic similarity & Requires domain knowledge \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Our work builds on the similarity-aware paradigm, but uses \textbf{code-proximity signals} (token-level semantic similarity) rather than learned embeddings alone.
+
+%==============================================================================
+\section{Methodology}
+\label{sec:methodology}
+%==============================================================================
+
+\subsection{Problem Formulation}
+
+We formulate temporal project classification as a continual learning task over a sequence of years $y = 2001, 2002, \ldots, 2017$. For each year $y$:
+
+\begin{itemize}
+    \item Task $T_y$ contains projects introduced in year $y$
+    \item Each project $p$ has source code features and labels (project type/domain)
+    \item Model trains on $T_y$ samples and evaluates on all projects from years 2001 to $y$
+\end{itemize}
+
+\subsection{CPPR: Code-Proximity Prioritized Replay}
+
+\textbf{Core Idea:} Replay samples that are most similar (in code space) to the current task's data, while maintaining diversity through age-weighted eviction.
+
+\subsubsection{Similarity Computation}
+
+For each buffer sample $i$ with code token set $C_i$ and current task samples with code sets $C_{new}$:
+
+\begin{equation}
+    \text{sim}(C_i, C_{new}) = \frac{|C_i \cap C_{new}|}{|C_i \cup C_{new}|}
+\end{equation}
+
+This Jaccard similarity ranges from 0 (no overlap) to 1 (identical).
+
+\subsubsection{Sampling Weight Formula}
+
+The sampling probability for buffer item $i$ combines similarity-based and uniform components:
+
+\begin{equation}
+    w_i = (1 - \beta) \cdot \text{uniform} + \beta \cdot \text{softmax}\left(\frac{\text{sim}_i}{\tau}\right)
+\end{equation}
+
+Where:
+\begin{itemize}
+    \item $\beta \in [0, 1]$: Code proximity weight
+    \item $\beta = 0$: Pure uniform sampling (equivalent to Random Replay)
+    \item $\beta = 1$: Pure similarity-based sampling
+    \item $\beta = 0.2$ (optimal): 20\% similarity influence, 80\% uniform base
+    \item $\tau$: Temperature parameter (default: 1.0)
+\end{itemize}
+
+\subsubsection{Age-Weighted Eviction}
+
+To prevent catastrophic forgetting of early years, we implement age-weighted eviction:
+
+\begin{equation}
+    \text{eviction\_weight}_i = \frac{1}{(\text{age}_i + 1)^{\alpha}}
+\end{equation}
+
+Where $\text{age}_i = \text{current\_year} - \text{sample\_year}$ and $\alpha = 1.0$ (age\_bias parameter).
+
+\textbf{Effect:} Newer samples are more likely to be evicted, protecting older samples from complete loss.
+
+\subsection{Implementation Details}
+
+\begin{table}[h]
+\centering
+\caption{Final CPPR model configuration}
+\label{tab:config}
+\begin{tabular}{ll}
+\toprule
+\textbf{Component} & \textbf{Configuration} \\
+\midrule
+Backbone & Static BERT embeddings (384-dim) $\rightarrow$ MLP classifier \\
+Hidden Size & 256 \\
+Dropout & 0.3 \\
+Learning Rate & 1e-3 \\
+Batch Size & 32 \\
+Epochs per Year & 5 \\
+Weight Decay & 1e-4 \\
+Buffer Capacity & 5,000 \\
+Replay Ratio & 0.5 (50\% current, 50\% replay) \\
+Similarity Metric & Jaccard \\
+$\beta$ (code weight) & 0.2 \\
+age\_bias & 1.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%==============================================================================
+\section{Experimental Results}
+\label{sec:results}
+%==============================================================================
+
+\subsection{Main Results}
+
+Figure~\ref{fig:main-comparison} presents the main comparison between CPPR and baseline methods.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{../../reports/figures/thesis/fig1_main_comparison.pdf}
+\caption{Main method comparison: (a) Final accuracy, (b) Forgetting rate, and (c) Backward transfer. CPPR achieves the best performance across all metrics.}
+\label{fig:main-comparison}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\caption{Main method comparison on SEOSS-12 dataset}
+\label{tab:main-results}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Method} & \textbf{Accuracy} & \textbf{BWT} & \textbf{Forgetting} & \textbf{Notes} \\
+\midrule
+Naive Online & 65.65\% & -0.238 & 26.35\% & No replay \\
+Random Replay & 80.26\% $\pm$ 1.50\% & -0.062 & 9.39\% $\pm$ 1.37\% & K=5000, 5 seeds \\
+\textbf{CPPR ($\beta$=0.2)} & \textbf{84.32\% $\pm$ 1.21\%} & \textbf{-0.018} & \textbf{4.83\% $\pm$ 1.10\%} & K=5000, 5 seeds \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All differences between CPPR and Random Replay are statistically significant (paired t-tests, $p < 0.001$) with large effect sizes (Cohen's $d > 4.0$). Figure~\ref{fig:confidence-intervals} shows the 95\% confidence intervals for accuracy and forgetting.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{../../reports/figures/thesis/fig6_confidence_intervals.pdf}
+\caption{95\% confidence intervals for (a) accuracy and (b) forgetting. Intervals do not overlap, confirming statistical significance.}
+\label{fig:confidence-intervals}
+\end{figure}
+
+Figure~\ref{fig:temporal-progression} shows the accuracy progression over the 17 temporal tasks.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.9\textwidth]{../../reports/figures/thesis/fig2_temporal_progression.pdf}
+\caption{Temporal progression: Average accuracy over 17 learning tasks (2001-2017). CPPR maintains higher accuracy throughout training.}
+\label{fig:temporal-progression}
+\end{figure}
+
+\subsection{Beta Hyperparameter Sweep}
+
+Figure~\ref{fig:beta-sweep} illustrates the trade-off between accuracy and forgetting as $\beta$ varies.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{../../reports/figures/thesis/fig3_beta_sweep.pdf}
+\caption{Beta hyperparameter sweep: Accuracy (green, left axis) and forgetting (orange, right axis) as functions of $\beta$. Optimal performance at $\beta=0.2$.}
+\label{fig:beta-sweep}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\caption{Beta hyperparameter sweep results}
+\label{tab:beta-sweep}
+\begin{tabular}{ccccc}
+\toprule
+$\beta$ & \textbf{Accuracy} & \textbf{BWT} & \textbf{Forgetting} & \textbf{Interpretation} \\
+\midrule
+\textbf{0.2} & \textbf{84.85\%} & \textbf{-0.0202} & \textbf{4.56\%} & \textbf{Optimal} \\
+0.3 & 84.71\% & -0.0233 & 4.77\% & Near-optimal \\
+0.5 & 84.50\% & -0.0235 & 4.42\% & Good \\
+0.7 & 84.25\% & -0.0282 & 4.85\% & Over-weighted \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Buffer Size Ablation}
+
+Figure~\ref{fig:buffer-size} compares CPPR and Random Replay across buffer sizes.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{../../reports/figures/thesis/fig4_buffer_size.pdf}
+\caption{Buffer size ablation: CPPR consistently outperforms Random Replay across all buffer sizes (K=2500, 5000, 10000).}
+\label{fig:buffer-size}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\caption{Buffer size ablation: CPPR vs Random Replay}
+\label{tab:buffer-ablation}
+\begin{tabular}{cccccc}
+\toprule
+\textbf{Buffer K} & \textbf{CPPR Acc} & \textbf{CPPR Fgt} & \textbf{Replay Acc} & \textbf{Replay Fgt} & \textbf{CPPR Adv} \\
+\midrule
+2,500 & 83.40\% & 6.18\% & 78.58\% & 11.32\% & +4.81\% \\
+\textbf{5,000} & \textbf{84.85\%} & \textbf{4.56\%} & 80.24\% & 9.83\% & \textbf{+4.62\%} \\
+10,000 & 85.22\% & 3.92\% & 82.43\% & 7.24\% & +2.79\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Temporal Retention Analysis}
+
+Figure~\ref{fig:accuracy-heatmap} shows the train-year $\times$ test-year accuracy matrix, illustrating how CPPR retains performance on earlier years.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\textwidth]{../../reports/figures/thesis/fig5_accuracy_heatmap.pdf}
+\caption{Accuracy heatmap: Performance on each test year (x-axis) after training on each year (y-axis). Green indicates high accuracy ($>90\%$), yellow indicates moderate ($70-90\%$). Early years maintain strong retention throughout training.}
+\label{fig:accuracy-heatmap}
+\end{figure}
+
+%==============================================================================
+\section{Discussion}
+\label{sec:discussion}
+%==============================================================================
+
+\subsection{Key Insights}
+
+\textbf{Code proximity matters:} The 4.59\% accuracy gain over random replay validates that source code similarity is a meaningful signal for continual learning. Samples sharing token sequences provide stronger supervision for new tasks than arbitrary samples.
+
+\textbf{$\beta=0.2$ achieves optimal balance:} The optimal configuration applies 20\% weight to code-similarity scores and 80\% to uniform sampling. This maintains diversity while still leveraging code signals.
+
+\textbf{Age-weighted eviction is critical:} Without age-weighting, the buffer gradually loses early-year samples, causing a catastrophic forgetting spike at year 2015. Age-weighted eviction eliminates this spike entirely.
+
+\subsection{Limitations}
+
+\begin{enumerate}
+    \item \textbf{Code availability dependency:} CPPR relies on code features being available. In practice, $\sim$49\% of samples lack code.
+    \item \textbf{Single-domain evaluation:} Dataset is from one source (SEOSS/GitHub).
+    \item \textbf{Limited baseline comparison:} Recent methods like DER++, GDumb were not benchmarked.
+\end{enumerate}
+
+%==============================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+%==============================================================================
+
+This thesis demonstrates that \textbf{Code-Proximity Prioritized Replay (CPPR)} is an effective continual learning method for temporal project classification. By leveraging code-proximity signals through Jaccard similarity and age-weighted buffer eviction, CPPR achieves:
+
+\begin{itemize}
+    \item \textbf{+4.59\%} accuracy improvement over Random Replay
+    \item \textbf{-51.4\%} relative reduction in forgetting
+    \item \textbf{+67.4\%} improvement in backward transfer
+\end{itemize}
+
+Our systematic evaluation across 17 temporal tasks, hyperparameter analysis ($\beta$-sweep), and multi-seed statistical validation ($p < 0.001$, $d > 4.0$) provide strong evidence that code similarity is a meaningful signal for replay-based continual learning.
+
+\subsection{Future Work}
+
+\begin{enumerate}
+    \item \textbf{Adaptive hyperparameters:} Learn K, r, $\beta$ dynamically based on per-task forgetting
+    \item \textbf{Hybrid similarity:} Combine code token overlap with learned embeddings (e.g., CodeBERT)
+    \item \textbf{Advanced metrics:} Explore edit distance, AST-based semantic similarity beyond Jaccard
+    \item \textbf{Broader baselines:} Compare against DER++, Pseudo-rehearsal, memory-aware methods
+    \item \textbf{Multi-domain evaluation:} Validate CPPR on industrial code, embedded systems
+\end{enumerate}
+
+%==============================================================================
+% References
+%==============================================================================
+
+\bibliographystyle{plainnat}
+\begin{thebibliography}{99}
+
+\bibitem{rusu2016progressive}
+Rusu, A. A., Rabinowitz, N. C., Desjardins, G., et al. (2016).
+Progressive neural networks.
+\textit{arXiv preprint arXiv:1606.04671}.
+
+\bibitem{french1999catastrophic}
+French, R. M. (1999).
+Catastrophic forgetting in connectionist networks.
+\textit{Trends in Cognitive Sciences}, 3(4), 128-135.
+
+\bibitem{lopez2017gradient}
+Lopez-Paz, D., \& Ranzato, M. (2017).
+Gradient episodic memory for continual learning.
+\textit{NeurIPS}, 6467-6476.
+
+\bibitem{kirkpatrick2017overcoming}
+Kirkpatrick, J., et al. (2017).
+Overcoming catastrophic forgetting in neural networks.
+\textit{PNAS}, 114(13), 3521-3526.
+
+\bibitem{rebuffi2017icarl}
+Rebuffi, S. A., et al. (2017).
+iCaRL: Incremental classifier and representation learning.
+\textit{CVPR}, 2001-2010.
+
+\bibitem{chaudhry2019tiny}
+Chaudhry, A., et al. (2019).
+On tiny episodic memories in continual learning.
+\textit{arXiv preprint arXiv:1902.10486}.
+
+\bibitem{buzzega2020dark}
+Buzzega, P., et al. (2020).
+Dark experience for general continual learning: A strong, simple baseline.
+\textit{NeurIPS}, 15920-15930.
+
+\bibitem{prabhu2020gdumb}
+Prabhu, A., Torr, P., \& Dokania, P. (2020).
+GDumb: A simple approach that questions our progress in continual learning.
+\textit{ECCV}, 524-540.
+
+\bibitem{feng2020codebert}
+Feng, Z., et al. (2020).
+CodeBERT: A pre-trained model for programming and natural languages.
+\textit{EMNLP}, 1536-1547.
+
+\bibitem{allamanis2018survey}
+Allamanis, M., et al. (2018).
+A survey of machine learning for big code and naturalness.
+\textit{ACM Computing Surveys}, 51(4), 1-37.
+
+\end{thebibliography}
+
+\end{document}

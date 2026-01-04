@@ -1,0 +1,37 @@
+{
+  "generated": "2026-01-04T13:59:09.721377",
+  "main_comparison": {
+    "cppr": {
+      "accuracy": 0.8432,
+      "bwt": -0.0176,
+      "forgetting": 0.0483
+    },
+    "random_replay": {
+      "accuracy": 0.8026,
+      "bwt": -0.062,
+      "forgetting": 0.0939
+    },
+    "naive_online": {
+      "accuracy": 0.6565,
+      "bwt": -0.2381,
+      "forgetting": 0.2635
+    }
+  },
+  "optimal_config": {
+    "beta": 0.2,
+    "buffer_size": 5000,
+    "similarity_metric": "jaccard",
+    "age_bias": 1.0,
+    "replay_ratio": 0.5
+  },
+  "statistical_significance": {
+    "accuracy_p_value": 0.0004,
+    "bwt_p_value": 0.0003,
+    "forgetting_p_value": 0.0003,
+    "effect_sizes": {
+      "accuracy_d": 4.11,
+      "bwt_d": 4.43,
+      "forgetting_d": -4.38
+    }
+  }
+}
